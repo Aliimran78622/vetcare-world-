@@ -2399,6 +2399,7 @@ body.vc-home-v2 .vc-group-card .vc-group-open { display: block; width: 100%; mar
 body.vc-home-v2 .vc-earn-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 18px; }
 @media (max-width: 640px) { body.vc-home-v2 .vc-earn-grid { grid-template-columns: 1fr; } }
 body.vc-home-v2 .vc-earn-card { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid #dce9df; border-radius: 16px; padding: 16px; cursor: pointer; box-shadow: 0 2px 10px rgba(8, 75, 40, .06); font-family: inherit; }
+body.vc-home-v2 a.vc-earn-card { text-decoration: none; color: inherit; }
 body.vc-home-v2 .vc-earn-card .vc-earn-emoji { font-size: 28px; }
 body.vc-home-v2 .vc-earn-card b { display: block; font-size: 15px; color: #123c25; margin: 8px 0 4px; }
 body.vc-home-v2 .vc-earn-card small { display: block; font-size: 13px; color: #43564a; line-height: 1.45; }
@@ -3012,6 +3013,11 @@ body.vc-home-v2 a.vc-category-link .vc-disease-more{display:inline-flex;width:fi
 .v3-market-text strong{font-size:clamp(17px,4.5vw,24px);font-weight:800;line-height:1.2}
 .v3-market-text small{font-size:clamp(11px,3vw,14px);line-height:1.4;color:rgba(255,255,255,.92)}
 .v3-market-cta{flex-shrink:0;background:#f7c948;color:#2b2100;font-size:clamp(12px,3.2vw,15px);font-weight:800;line-height:1.2;padding:11px 18px;border-radius:999px;white-space:nowrap;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+
+/* --- ONLINE CONSULTATION banner (Final Improvement Version, 28 Nov 2026):
+   same banner pattern as the marketplace card, with a vet-exam photo. --- */
+.v3-consult-card{text-decoration:none;
+  background:linear-gradient(90deg,#0a3d27 0%,#0e5a38 52%,rgba(14,90,56,.55) 76%,rgba(14,90,56,.12) 100%),url('./clinexam-vet-exam.jpg') right center/cover no-repeat;}
 
 /* --- EARNING CENTRE strip --- */
 .v3-earn{display:block;width:100%;margin-top:16px;background:#e8f5e9;border:1px solid #cfe8d4;border-radius:12px;padding:13px 14px;color:#14532d;font-size:clamp(12px,3.4vw,15px);line-height:1.4;text-align:center;cursor:pointer;transition:background .12s ease}
@@ -3701,6 +3707,26 @@ body.vc-home-v2 .vc-header-search button svg{width:15px;height:15px;display:bloc
   cursor: pointer;
   font-family: inherit;
   margin-top: 8px;
+}
+
+/* WhatsApp contact button in the listing detail view (Final
+   Improvement Version, 28 Nov 2026) — shown only when the seller
+   entered a phone-like contact on the listing. */
+.vc-detail-whatsapp {
+  display: inline-block;
+  border-radius: 10px;
+  padding: 11px 16px;
+  background: #1faa55;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  font-family: inherit;
+  margin-top: 10px;
+  margin-right: 8px;
+}
+.vc-detail-whatsapp:hover {
+  background: #178a44;
 }
 
 /* "My old browser listings" — Supabase mode only. */

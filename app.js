@@ -2158,18 +2158,21 @@ askVetBtn?.addEventListener('click', async event => {
 
 // 16b. PHASE 4 — REAL SUPABASE MARKETPLACE (23 Nov 2026)
 // Shared listings for everyone, stored in the `marketplace_listings`
-// table (supabase-phase4-marketplace.sql). GRACEFUL DEGRADATION, same
-// pattern as Phase 3: detectPhase4Marketplace() probes for the table at
-// startup; if the probe fails (SQL not run yet, or the database
-// unreachable) VETCARE_FEATURES.marketplace stays false and the
-// marketplace works EXACTLY as before Phase 4 — the 4 sample listings
-// plus the visitor's own browser-saved listings, saved in localStorage.
-// No blank screens, no crashes. In Supabase mode the sample listings are
-// never shown; the visitor's old browser listings appear in a small
-// collapsible "My old browser listings" section instead, so nothing is
-// lost. No user content is ever rendered with innerHTML here —
-// textContent only. No phone number is ever pre-filled; the seller
-// contact is free text the seller enters.
+// table (supabase-phase4-marketplace.sql). detectPhase4Marketplace()
+// probes for the table at startup; when the probe succeeds the
+// marketplace runs in shared mode.
+// FINAL IMPROVEMENT VERSION (28 Nov 2026): the old browser-only
+// fallback is REMOVED. A listing is published ONLY when the shared
+// database confirms the insert — nothing is ever saved silently into
+// the visitor's own browser, and no sample listings are shown. If the
+// shared table cannot be reached, the marketplace shows an honest
+// "not available" state and accepts no new listings. The visitor's
+// OLD browser-saved listings (from before Phase 4) are never deleted:
+// they stay visible to their owner only, in the collapsible
+// "My old browser listings" section, so they can be re-posted to the
+// shared marketplace or deleted. No user content is ever rendered
+// with innerHTML here — textContent only. No phone number is ever
+// pre-filled; the seller contact is free text the seller enters.
 const MARKET_CATEGORIES = {
   cattle: { emoji: '🐂', label: 'Cattle' },
   buffalo: { emoji: '🐃', label: 'Buffalo' },
@@ -2195,14 +2198,9 @@ const MARKET_MAX_PHOTOS = 3;
 const MARKET_MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const MARKET_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MARKET_PHOTO_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
-// Sample listings — FALLBACK MODE ONLY. Never shown in Supabase mode,
-// and never seeded into the database.
-const MARKET_STARTERS = [
-  { id: 'starter-0', title: 'Sahiwal Dairy Cow', category: 'cattle', price_pkr: null, location: '', description: 'Healthy Sahiwal cow, 2nd lactation, about 14 litres milk per day.', seller_name: 'VetCare World', seller_contact: '', image_urls: [], created_at: null, source: 'starter', mine: false },
-  { id: 'starter-1', title: 'Wheat Straw & Green Fodder', category: 'feed-wanda', price_pkr: null, location: '', description: 'Fresh wheat straw bales and green fodder. Farm pickup available.', seller_name: 'VetCare World', seller_contact: '', image_urls: [], created_at: null, source: 'starter', mine: false },
-  { id: 'starter-2', title: 'Single-Bucket Milking Machine', category: 'equipment', price_pkr: null, location: '', description: 'Electric milking machine in good working condition, with bucket and pipes.', seller_name: 'VetCare World', seller_contact: '', image_urls: [], created_at: null, source: 'starter', mine: false },
-  { id: 'starter-3', title: 'Cattle First-Aid & Deworming Kit', category: 'vet-medicines', price_pkr: null, location: '', description: 'Basic deworming doses, wound spray, thermometer and bandages for cattle.', seller_name: 'VetCare World', seller_contact: '', image_urls: [], created_at: null, source: 'starter', mine: false }
-];
+// FINAL IMPROVEMENT VERSION (28 Nov 2026): the old sample ("starter")
+// listings are removed — the marketplace shows only real shared
+// listings, or an honest empty state when there are none yet.
 let marketplaceInitialized = false;
 let marketActiveCat = 'all';
 let marketSearchQuery = '';
@@ -2279,8 +2277,9 @@ function normalizeSupabaseListing(row) {
 }
 
 // Probe the Phase 4 schema. Any failure (table missing, or the database
-// unreachable) leaves the flag false — the site keeps working with the
-// pre-Phase 4 browser-only marketplace. Called once in init, after
+// unreachable) leaves the flag false — the marketplace then shows an
+// honest "not available" state and accepts no new listings (nothing is
+// saved to the browser instead). Called once in init, after
 // detectPhase3Features().
 async function detectPhase4Marketplace() {
   if (!db) return;
@@ -2321,7 +2320,10 @@ function marketVisibleListings() {
     // them to the owner; the public never sees them).
     return marketSupabaseRows.map(normalizeSupabaseListing).filter(l => !l.is_hidden || l.mine);
   }
-  return loadLocalMarketListings().map(normalizeLocalListing).filter(Boolean).concat(MARKET_STARTERS);
+  // No shared database → no public listings at all. Old browser-saved
+  // listings are NOT public listings; they appear only in their owner's
+  // own "My old browser listings" section (renderMarketOldListings).
+  return [];
 }
 function marketFilteredListings() {
   const q = marketSearchQuery.trim().toLowerCase();
@@ -2404,8 +2406,8 @@ function renderMarketplace() {
     const empty = document.createElement('div');
     empty.className = 'vc-listing-empty';
     empty.textContent = VETCARE_FEATURES.marketplace
-      ? 'No listings here yet. Be the first to post one below!'
-      : 'No listings in this category yet. Be the first to post one below!';
+      ? 'No listings here yet — be the first to post one below!'
+      : 'The shared marketplace is not available right now — please check your connection and try again later.';
     grid.appendChild(empty);
   } else {
     list.forEach(l => grid.appendChild(marketCardFor(l)));
@@ -2414,15 +2416,15 @@ function renderMarketplace() {
   updateMarketplaceFormNote();
 }
 
-// Supabase mode only: the visitor's own old browser listings, shown in a
-// collapsible section so nothing is lost when shared mode switches on.
+// The visitor's own old browser listings (saved before the shared
+// marketplace existed), shown in a collapsible section — visible only
+// on this device, only to their owner — so nothing is ever lost. The
+// owner can re-post them to the shared marketplace or delete them.
 function renderMarketOldListings() {
   const box = document.getElementById('marketOldListings');
   const listEl = document.getElementById('marketOldList');
   if (!box || !listEl) return;
-  const old = VETCARE_FEATURES.marketplace
-    ? loadLocalMarketListings().map(normalizeLocalListing).filter(Boolean)
-    : [];
+  const old = loadLocalMarketListings().map(normalizeLocalListing).filter(Boolean);
   box.hidden = old.length === 0 || !!marketDetailListing;
   if (!old.length) { listEl.replaceChildren(); return; }
   listEl.replaceChildren();
@@ -2489,6 +2491,24 @@ function openMarketDetail(listing) {
     desc.textContent = listing.description;
     detail.appendChild(desc);
   }
+  // WhatsApp contact (Final Improvement Version, 28 Nov 2026): shown
+  // only when the seller entered a contact that looks like a phone
+  // number — entering it on the listing is the seller's consent to be
+  // contacted. Local numbers (03xxxxxxxxx) are converted to the
+  // international +92 format wa.me expects.
+  const waDigits = (listing.seller_contact || '').replace(/\D/g, '');
+  let waNumber = '';
+  if (/^03\d{9}$/.test(waDigits)) waNumber = '92' + waDigits.slice(1);
+  else if (/^\d{10,15}$/.test(waDigits)) waNumber = waDigits;
+  if (waNumber) {
+    const wa = document.createElement('a');
+    wa.className = 'vc-detail-whatsapp';
+    wa.href = 'https://wa.me/' + waNumber;
+    wa.target = '_blank';
+    wa.rel = 'noopener';
+    wa.textContent = '💬 Chat with the seller on WhatsApp';
+    detail.appendChild(wa);
+  }
   if (listing.is_hidden) {
     const hidden = document.createElement('p');
     hidden.className = 'vc-listing-hidden-badge';
@@ -2516,7 +2536,7 @@ function updateMarketplaceFormNote() {
   if (!note) return;
   note.textContent = VETCARE_FEATURES.marketplace
     ? 'Your listing will be visible to everyone on VetCare World. Please post only genuine listings — the admin may remove listings that break the rules.'
-    : 'Listings you add are saved in this browser only, for now. The shared marketplace for all members is being connected.';
+    : 'The shared marketplace is not available right now. New listings can be posted again as soon as the connection is restored.';
 }
 
 // Show/hide the post form, the sign-in prompt and the photo input from
@@ -2529,13 +2549,24 @@ function updateMarketplaceAuthState() {
   const photoRow = document.getElementById('marketPhotoRow');
   const shared = VETCARE_FEATURES.marketplace;
   if (photoRow) photoRow.hidden = !shared;
-  // Shared mode: posting is members-only (the database enforces it too).
-  // Fallback mode: anyone can post to their own browser, exactly as
-  // before Phase 4 — the database may be unreachable, so sign-in cannot
-  // be required there.
-  const canPost = !shared || !!currentUser;
+  // Posting is shared-mode only and members-only (the database enforces
+  // it too). There is no browser fallback: when the shared marketplace
+  // is unavailable the form stays hidden and an honest notice is shown
+  // instead — a listing is never saved only in the visitor's browser.
+  const canPost = shared && !!currentUser;
   if (form) form.hidden = !canPost;
-  if (prompt) prompt.hidden = canPost;
+  if (prompt) {
+    prompt.hidden = canPost;
+    const promptText = prompt.querySelector('p');
+    const promptBtn = document.getElementById('marketSigninBtn');
+    if (!shared) {
+      if (promptText) promptText.textContent = 'The shared marketplace is not available right now, so new listings cannot be posted. Please check your connection and try again later.';
+      if (promptBtn) promptBtn.hidden = true;
+    } else {
+      if (promptText) promptText.textContent = 'Please sign in to post a listing in the shared marketplace — your listing will be visible to everyone on VetCare World.';
+      if (promptBtn) promptBtn.hidden = false;
+    }
+  }
   updateMarketplaceFormNote();
   renderMarketplace();
 }
@@ -2615,8 +2646,15 @@ async function submitMarketListing(event) {
     }
   }
   const shared = VETCARE_FEATURES.marketplace;
-  // Photos: shared mode only (the photo input stays hidden in fallback
-  // mode — photos need the shared storage).
+  if (!shared) {
+    // FINAL IMPROVEMENT VERSION (28 Nov 2026): no browser fallback.
+    // A listing is published only when the shared database confirms
+    // it — it is never saved silently into the visitor's own browser.
+    setMsg('The shared marketplace is not available right now, so your listing was not published. Please try again later.', true);
+    return;
+  }
+  // Photos use the shared storage (the photo input is shown only when
+  // the shared marketplace is available).
   const photoInput = document.getElementById('mlPhotos');
   const photos = shared && photoInput?.files ? Array.from(photoInput.files) : [];
   if (photos.length > MARKET_MAX_PHOTOS) { setMsg('Please choose up to 3 photos.', true); return; }
@@ -2683,27 +2721,9 @@ async function submitMarketListing(event) {
     } finally { if (submitBtn) submitBtn.disabled = false; }
     return;
   }
-  // Fallback mode: save in this browser, exactly as before Phase 4.
-  const list = loadLocalMarketListings();
-  list.unshift({
-    id: 'user-' + Date.now(),
-    title,
-    category,
-    price_pkr: pricePkr,
-    location,
-    description,
-    seller_name: sellerName,
-    seller_contact: contact,
-    created_at: new Date().toISOString()
-  });
-  saveLocalMarketListings(list);
-  form.reset();
-  setMsg('Your listing has been published.');
-  resetMarketFilters();
-  closeMarketDetail();
-  renderMarketplace();
-  renderHomeMarket();
-  document.getElementById('marketListings')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // Unreachable: the !shared guard above returns first, and the shared
+  // branch always returns. Kept as a safety net so the button is never
+  // left disabled if this function is edited later.
   if (submitBtn) submitBtn.disabled = false;
 }
 
@@ -2729,9 +2749,10 @@ function initMarketplace() {
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && marketDetailListing) closeMarketDetail();
   });
-  // Render the fallback marketplace immediately — before the database
-  // connection is even attempted — so the page is never blank, even
-  // offline. The probe later upgrades it to shared mode if possible.
+  // Render the marketplace immediately — before the database
+  // connection is even attempted — so the page is never blank. Until
+  // the probe confirms the shared table it shows an honest "not
+  // available" state; the probe then switches it to shared mode.
   updateMarketplaceAuthState();
 }
 
@@ -2752,7 +2773,7 @@ async function loadMarketplaceModeration() {
   if (!isVetCareAdmin || !db) return;
   box.replaceChildren();
   if (!VETCARE_FEATURES.marketplace) {
-    box.textContent = 'The shared marketplace database has not been set up yet (supabase-phase4-marketplace.sql). Listings are still saved in each visitor’s own browser, so there is nothing to moderate here.';
+    box.textContent = 'The shared marketplace is not available right now, so there are no shared listings to moderate. Please check the connection and try again.';
     return;
   }
   const { data, error } = await db.from('marketplace_listings')
@@ -3603,11 +3624,10 @@ function renderHomeVideos() {
 }
 
 // 17d. HOMEPAGE — LIVESTOCK MARKETPLACE PREVIEW.
-// PHASE 4 (23 Nov 2026): in Supabase mode this shows the newest visible
-// shared listings (max 6); in fallback mode it keeps the old behaviour —
-// the visitor's own browser-saved listings (max 3). With no listings,
-// the static category tiles in the HTML stay visible instead. The
-// marketplace page's built-in sample listings are NEVER shown here.
+// PHASE 4 (23 Nov 2026): this shows the newest visible shared listings
+// (max 6). With no shared listings, the static category tiles in the
+// HTML stay visible instead. Only real shared listings are ever shown
+// here — never sample listings and never browser-saved ones.
 // NOTE: the preview containers (#homeMarketTiles / #homeMarketListings)
 // are added by the Phase 4 homepage work (item 20); until they exist in
 // index.html this function safely does nothing.
@@ -3619,8 +3639,6 @@ async function renderHomeMarket() {
   if (VETCARE_FEATURES.marketplace) {
     if (!marketSupabaseRows.length && db) await refreshMarketplaceListings();
     listings = marketSupabaseRows.map(normalizeSupabaseListing).filter(l => !l.is_hidden).slice(0, 6);
-  } else {
-    listings = loadLocalMarketListings().map(normalizeLocalListing).filter(Boolean).slice(0, 3);
   }
   if (!listings.length) return;
   listWrap.replaceChildren();
@@ -4039,8 +4057,8 @@ async function initializeVetCareWorld() {
   updateMemberUploadVisibility();
   updateLanguage();
 
-  // Phase 4: render the marketplace immediately (fallback mode), before
-  // the database connection is attempted, so the page is never blank.
+  // Phase 4: render the marketplace immediately, before the database
+  // connection is attempted, so the page is never blank.
   initMarketplace();
 
   if (!(await ensureDatabaseConnection())) {

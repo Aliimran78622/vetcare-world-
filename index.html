@@ -28,7 +28,7 @@
 
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=36.0">
+  <link rel="stylesheet" href="./style.css?v=36.1">
   <link rel="preload" as="image" href="./home5-hero.jpg" media="(min-width: 701px)" fetchpriority="high">
   <link rel="preload" as="image" href="./home5-hero-mobile.jpg" media="(max-width: 700px)" fetchpriority="high">
 
@@ -238,6 +238,7 @@
   <a class="nav menu-page-link" href="./about-us.html">ℹ️ <span>About Us / ہمارے بارے میں</span></a>
   <a class="nav menu-page-link" href="./contact.html">✉️ <span>Contact Us / رابطہ</span></a>
   <a class="nav menu-page-link" href="./online-consultation.html">🩺 <span>Online Consultation / آن لائن مشاورت</span></a>
+  <a class="nav menu-page-link" href="./earning.html">💰 <span>Earning Centre — How Members Earn / آمدنی مرکز</span></a>
   <a class="nav menu-page-link" href="./privacy-policy.html">🛡️ <span>Privacy Policy / رازداری</span></a>
 
   <div class="side-note">
@@ -587,10 +588,24 @@
       <div id="homeMarketListings" class="vc-listing-grid hidden" aria-live="polite"></div>
     </section>
 
+    <!-- ONLINE CONSULTATION (Final Improvement Version, 28 Nov 2026):
+         a clear call-to-action for the paid one-to-one consultation,
+         linking to the existing consultation page. -->
+    <section class="v3-market" aria-label="Online veterinary consultation">
+      <a class="v3-market-card v3-consult-card" href="./online-consultation.html">
+        <span class="v3-market-text">
+          <strong>🩺 Online Consultation</strong>
+          <small>Talk one-to-one with a qualified veterinarian about your animal — Rs 500 (Pakistan) / $2 (International).</small>
+        </span>
+        <span class="v3-market-cta">Book a Consultation →</span>
+      </a>
+    </section>
+
     <!-- EARNING CENTRE -->
     <div class="p4-earn-row">
       <button type="button" class="v3-earn" data-target="earning">💰 <b>Earning Centre</b> – Turn Your Knowledge into Opportunities →</button>
       <a class="p4-earn-guide" href="./earning-centre.html">Read the full guide →</a>
+      <a class="p4-earn-guide" href="./earning.html">How members earn on VetCare World →</a>
     </div>
 
     <!-- COMMUNITY HIGHLIGHTS (PHASE 4, item 20) — newest approved posts,
@@ -871,8 +886,10 @@
   </section>
 
   <!-- MARKETPLACE (PHASE 4, 23 Nov 2026): real shared Supabase
-       marketplace with a browser-only fallback. All rendering and the
-       post form are managed by app.js (section 16b). -->
+       marketplace. Final Improvement Version (28 Nov 2026): the old
+       browser-only fallback is removed — listings exist only in the
+       shared database. All rendering and the post form are managed
+       by app.js (section 16b). -->
   <section id="market" class="page hidden">
     <h1>🐂 Livestock Marketplace</h1>
     <p>Buy and sell animals, feed, equipment and farm services — directly with farmers.</p>
@@ -952,7 +969,7 @@
         </div>
         <button type="submit" class="primary-btn">Publish Listing</button>
         <p id="marketFormMsg" class="vc-form-msg" role="status"></p>
-        <small id="marketFormNote">Listings you add are saved in this browser only, for now. The shared marketplace for all members is being connected.</small>
+        <small id="marketFormNote">Your listing will be visible to everyone on VetCare World. Please post only genuine listings — the admin may remove listings that break the rules.</small>
       </form>
     </div>
   </section>
@@ -1029,6 +1046,7 @@
       <button type="button" class="vc-earn-card" data-target="groups"><span class="vc-earn-emoji">🩺</span><b>Offer Services</b><small>Offer veterinary, breeding or farm services in the communities.</small><span>Find Clients →</span></button>
       <button type="button" class="vc-earn-card" data-target="library"><span class="vc-earn-emoji">📚</span><b>Share Learning Content</b><small>Publish books, lectures and guides in the Learning Library.</small><span>Open Library →</span></button>
       <button type="button" class="vc-earn-card" data-target="home"><span class="vc-earn-emoji">📣</span><b>Grow Your Audience</b><small>Post useful knowledge in the community feed and build your name.</small><span>Start Posting →</span></button>
+      <a class="vc-earn-card" href="./earning.html"><span class="vc-earn-emoji">📖</span><b>How Members Earn — The Guide</b><small>Marketplace sales, veterinary services, breeding &amp; AI services, farm consultancy and educational contributions, explained honestly.</small><span>Read the Guide →</span></a>
     </div>
     <div class="notice">
       <b>Please note</b>
@@ -1069,7 +1087,7 @@
 </nav>
 
 <!-- APPLICATION JAVASCRIPT -->
-<script src="./app.js?v=35.7"></script>
+<script src="./app.js?v=35.8"></script>
 <script>
 // Site-wide search: live results from disease pages + library files.
 // Typing shows instant matches; Enter opens the only match directly,
@@ -1186,7 +1204,7 @@
 </script>
 <script>
 // PHASE 4 (23 Nov 2026): the marketplace is managed by app.js (section
-// 16b) — shared Supabase listings with a browser-only fallback. This
+// 16b) — shared Supabase listings only. This
 // inline script only keeps the community Join buttons.
 (function () {
   var JOIN_KEY = 'vc_joined_groups_v1';
