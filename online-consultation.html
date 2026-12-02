@@ -385,7 +385,10 @@ function onRegion() {
 document.querySelectorAll('input[name="bkRegion"]').forEach(r => r.addEventListener("change", onRegion));
 ["bkName", "bkAnimal", "bkProblem", "bkTid", "bkSender"].forEach(id => $(id).addEventListener("input", validate));
 $("bkPaid").addEventListener("change", validate);
-$("waBtn").addEventListener("click", e => { if ($("waBtn").classList.contains("locked")) e.preventDefault(); });
+$("waBtn").addEventListener("click", e => {
+  if ($("waBtn").classList.contains("locked")) { e.preventDefault(); return; }
+  if (typeof gtag === 'function') { gtag('event', 'consultation_submit', { region: region(), method: method() }); }
+});
 renderMethods();
 renderPayDetails();
 validate();

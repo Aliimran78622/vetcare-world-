@@ -2144,6 +2144,7 @@ askVetBtn?.addEventListener('click', async event => {
     showAuthMessage(VETCARE_FEATURES.askvetApproval
       ? 'Your question was sent and is awaiting approval.'
       : 'Your question has been sent to the vet.');
+    if (typeof gtag === 'function') { gtag('event', 'ask_vet_submit', {}); }
     await loadAskVetQuestions();
     await loadPosts();
   } catch (error) {
@@ -3333,7 +3334,10 @@ function buildLibraryActions(item, withDownload) {
   if (withDownload !== false) {
     const dl = document.createElement('button'); dl.type = 'button';
     dl.className = 'library-download'; dl.textContent = '⬇ Download';
-    dl.addEventListener('click', () => { window.open(item.public_url, '_blank', 'noopener'); });
+    dl.addEventListener('click', () => {
+      if (typeof gtag === 'function') { gtag('event', 'library_download', { resource_title: item.title || item.file_name || '' }); }
+      window.open(item.public_url, '_blank', 'noopener');
+    });
     actions.appendChild(dl);
   }
   return actions;
