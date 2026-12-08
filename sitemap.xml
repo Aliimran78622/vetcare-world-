@@ -1689,4 +1689,49 @@
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://aliimran78622.github.io/vetcare-world-/dog-vaccination-schedule.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aliimran78622.github.io/vetcare-world-/cat-vaccination-schedule.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aliimran78622.github.io/vetcare-world-/pet-deworming-preventive-healthcare.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aliimran78622.github.io/vetcare-world-/flea-tick-control-pets.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aliimran78622.github.io/vetcare-world-/first-aid-dogs-cats.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aliimran78622.github.io/vetcare-world-/common-skin-diseases-dogs-cats.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aliimran78622.github.io/vetcare-world-/dental-care-dogs-cats.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aliimran78622.github.io/vetcare-world-/nutrition-feeding-dogs-cats.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://aliimran78622.github.io/vetcare-world-/recommended-products.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>
