@@ -1833,10 +1833,90 @@ async function openProfilePanel(userId) {
     facts.appendChild(chip);
   };
   addFact('📝 ' + postCount + (postCount === 1 ? ' post' : ' posts'));
+  panel.appendChild(facts);
+  // Phase 3 (9 Dec 2026): followers/following counts + Follow button.
+  // followers table + RLS created by user in Supabase (public read,
+  // insert/delete own only). Counts are public; following requires login.
+  const followerChip = document.createElement('span');
+  const followingChip = document.createElement('span');
+  followerChip.textContent = '👥 … followers';
+  followingChip.textContent = '➡️ … following';
+  facts.append(followerChip, followingChip);
+  let followerCount = null;
+  const renderFollowerCount = () => {
+    if (typeof followerCount === 'number') {
+      followerChip.textContent = '👥 ' + followerCount + (followerCount === 1 ? ' follower' : ' followers');
+    }
+  };
+  (async () => {
+    try {
+      const [fr, fg] = await Promise.all([
+        db.from('followers').select('follower_id', { count: 'exact', head: true }).eq('following_id', userId),
+        db.from('followers').select('following_id', { count: 'exact', head: true }).eq('follower_id', userId),
+      ]);
+      if (typeof fr.count === 'number') { followerCount = fr.count; renderFollowerCount(); }
+      if (typeof fg.count === 'number') followingChip.textContent = '➡️ ' + fg.count + ' following';
+    } catch (e) { /* counts stay as placeholder if table unreachable */ }
+  })();
+  if (currentUser?.id !== userId) {
+    const followRow = document.createElement('div');
+    followRow.className = 'vc-follow-row';
+    let isFollowing = false;
+    const followBtn = makeButton('➕ Follow', 'vc-follow-btn', async () => {
+      if (!currentUser) {
+        showAuthMessage('Please log in to follow members.', true);
+        if (typeof openVetCareLogin === 'function') openVetCareLogin();
+        return;
+      }
+      followBtn.disabled = true;
+      try {
+        if (isFollowing) {
+          const { error } = await db.from('followers').delete()
+            .eq('follower_id', currentUser.id).eq('following_id', userId);
+          if (error) throw error;
+          isFollowing = false;
+          if (typeof followerCount === 'number') followerCount = Math.max(0, followerCount - 1);
+        } else {
+          const { error } = await db.from('followers')
+            .insert({ follower_id: currentUser.id, following_id: userId });
+          if (error && error.code !== '23505') throw error;
+          isFollowing = true;
+          if (typeof followerCount === 'number' && !error) followerCount += 1;
+        }
+        renderFollowerCount();
+        followBtn.textContent = isFollowing ? '✓ Following' : '➕ Follow';
+        followBtn.classList.toggle('is-following', isFollowing);
+      } catch (e) {
+        showAuthMessage('Could not update follow. Please try again.', true);
+      } finally {
+        followBtn.disabled = false;
+      }
+    });
+    followRow.appendChild(followBtn);
+    if (!currentUser) {
+      const hint = document.createElement('span');
+      hint.className = 'muted';
+      hint.textContent = 'Log in to follow this member.';
+      followRow.appendChild(hint);
+    }
+    panel.appendChild(followRow);
+    if (currentUser) {
+      (async () => {
+        try {
+          const { data } = await db.from('followers').select('follower_id')
+            .eq('follower_id', currentUser.id).eq('following_id', userId).maybeSingle();
+          if (data) {
+            isFollowing = true;
+            followBtn.textContent = '✓ Following';
+            followBtn.classList.add('is-following');
+          }
+        } catch (e) { /* button stays in Follow state */ }
+      })();
+    }
+  }
   if (profile.location) addFact('📍 ' + profile.location);
   const since = profile.created_at || (posts?.length ? posts[posts.length - 1].created_at : null);
   if (since) addFact('🌱 Member since ' + new Date(since).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }));
-  panel.appendChild(facts);
 
   if (currentUser?.id === userId) {
     const editRow = document.createElement('div');

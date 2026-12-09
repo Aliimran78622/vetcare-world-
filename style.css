@@ -4136,3 +4136,9 @@ a.v3-feat-card {
 .vc-notif-item:hover { background:#f7faf8; }
 .vc-notif-item small { color:var(--muted); }
 .vc-post-highlight { outline:3px solid #f2b705; outline-offset:2px; }
+
+/* Phase 3: follow button on public profiles. */
+.vc-follow-row { display:flex; align-items:center; gap:10px; margin:12px 0 4px; flex-wrap:wrap; }
+.vc-follow-btn { background:var(--green); color:#fff; border:0; border-radius:999px; padding:9px 22px; font-weight:800; cursor:pointer; font:inherit; }
+.vc-follow-btn.is-following { background:#fff; color:var(--dark-green); border:2px solid var(--green); }
+.vc-follow-btn:disabled { opacity:.6; cursor:wait; }
