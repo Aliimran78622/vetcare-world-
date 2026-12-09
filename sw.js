@@ -1,12 +1,12 @@
 'use strict';
 
-const CACHE_NAME = 'vetcare-world-v36-17';
+const CACHE_NAME = 'vetcare-world-v36-18';
 const APP_FILES = [
   './',
   './index.html',
   './offline.html',
-  './style.css?v=36.3',
-  './app.js?v=35.11',
+  './style.css?v=36.4',
+  './app.js?v=35.12',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',
