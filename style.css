@@ -4079,3 +4079,38 @@ a.v3-feat-card {
     transition: none;
   }
 }
+
+/* Marketplace location filter + report button (9 Dec 2026). */
+.vc-market-search select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 8px;
+  border: 1px solid #cfe6d4;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-family: inherit;
+  background: #fbfefc;
+  color: #123c25;
+}
+.vc-market-search select:focus {
+  outline: 2px solid #087a36;
+  outline-offset: 1px;
+}
+.vc-detail-report {
+  display: inline-block;
+  border-radius: 10px;
+  padding: 11px 16px;
+  background: #fff;
+  border: 1px solid #d9a7a7;
+  color: #9b2226;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  font-family: inherit;
+  margin-top: 10px;
+}
+.vc-detail-report:hover {
+  background: #fdf0f0;
+}

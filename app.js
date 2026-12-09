@@ -2205,6 +2205,7 @@ const MARKET_PHOTO_EXTS = ['jpg', 'jpeg', 'png', 'webp'];
 let marketplaceInitialized = false;
 let marketActiveCat = 'all';
 let marketSearchQuery = '';
+let marketActiveLocation = 'all';
 let marketDetailListing = null;
 let marketSupabaseRows = [];
 let marketFetching = false;
@@ -2330,6 +2331,7 @@ function marketFilteredListings() {
   const q = marketSearchQuery.trim().toLowerCase();
   return marketVisibleListings().filter(l => {
     if (marketActiveCat !== 'all' && l.category !== marketActiveCat) return false;
+    if (marketActiveLocation !== 'all' && (l.location || '').trim().toLowerCase() !== marketActiveLocation) return false;
     if (!q) return true;
     return [l.title, l.description, l.location].some(v => (v || '').toLowerCase().includes(q));
   });
@@ -2397,10 +2399,37 @@ function marketCardFor(listing, openHandler) {
   return card;
 }
 
+// Location filter options come from the locations sellers actually
+// entered on visible listings (client-side only, no extra query).
+function renderMarketLocations() {
+  const select = document.getElementById('marketLocation');
+  if (!select) return;
+  const seen = new Map();
+  marketVisibleListings().forEach(l => {
+    const loc = (l.location || '').trim();
+    if (loc) seen.set(loc.toLowerCase(), loc);
+  });
+  const current = marketActiveLocation;
+  select.replaceChildren();
+  const all = document.createElement('option');
+  all.value = 'all';
+  all.textContent = '📍 All locations';
+  select.appendChild(all);
+  [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1])).forEach(([value, label]) => {
+    const opt = document.createElement('option');
+    opt.value = value;
+    opt.textContent = '📍 ' + label;
+    select.appendChild(opt);
+  });
+  select.value = seen.has(current) ? current : 'all';
+  marketActiveLocation = select.value;
+}
+
 function renderMarketplace() {
   if (!marketplaceInitialized) return;
   const grid = document.getElementById('marketListings');
   if (!grid) return;
+  renderMarketLocations();
   const list = marketFilteredListings();
   grid.replaceChildren();
   if (!list.length) {
@@ -2519,6 +2548,19 @@ function openMarketDetail(listing) {
   if (listing.mine) {
     detail.appendChild(makeButton('Delete this listing', 'vc-detail-delete', () => deleteMarketplaceListing(listing, true)));
   }
+  // Report listing (9 Dec 2026): no reports table exists, so the
+  // report goes to the clinic WhatsApp as a prefilled message naming
+  // the listing — the admin can then hide/delete it in the panel.
+  if (!listing.mine && listing.source === 'supabase') {
+    const report = document.createElement('a');
+    report.className = 'vc-detail-report';
+    const text = 'Assalam-o-Alaikum, I want to report a VetCare World marketplace listing.\nTitle: ' + listing.title + '\nListing ID: ' + listing.id + '\nReason: ';
+    report.href = 'https://wa.me/923227211322?text=' + encodeURIComponent(text);
+    report.target = '_blank';
+    report.rel = 'noopener';
+    report.textContent = '🚩 Report this listing';
+    detail.appendChild(report);
+  }
   setMarketBrowseVisible(false);
   detail.hidden = false;
   detail.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2575,8 +2617,11 @@ function updateMarketplaceAuthState() {
 function resetMarketFilters() {
   marketActiveCat = 'all';
   marketSearchQuery = '';
+  marketActiveLocation = 'all';
   const search = document.getElementById('marketSearch');
   if (search) search.value = '';
+  const location = document.getElementById('marketLocation');
+  if (location) location.value = 'all';
   document.querySelectorAll('[data-market-cat]').forEach(b => b.classList.toggle('active', b.getAttribute('data-market-cat') === 'all'));
 }
 
@@ -2742,6 +2787,11 @@ function initMarketplace() {
   });
   document.getElementById('marketSearch')?.addEventListener('input', event => {
     marketSearchQuery = event.target.value || '';
+    renderMarketplace();
+  });
+  document.getElementById('marketLocation')?.addEventListener('change', event => {
+    marketActiveLocation = event.target.value || 'all';
+    closeMarketDetail();
     renderMarketplace();
   });
   document.getElementById('marketListingForm')?.addEventListener('submit', submitMarketListing);

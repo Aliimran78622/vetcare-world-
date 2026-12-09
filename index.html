@@ -28,7 +28,7 @@
 
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=36.1">
+  <link rel="stylesheet" href="./style.css?v=36.2">
   <link rel="preload" as="image" href="./home5-hero.jpg" media="(min-width: 701px)" fetchpriority="high">
   <link rel="preload" as="image" href="./home5-hero-mobile.jpg" media="(max-width: 700px)" fetchpriority="high">
 
@@ -954,6 +954,9 @@
     <p>Buy and sell animals, feed, equipment and farm services — directly with farmers.</p>
     <div class="vc-market-search">
       <input id="marketSearch" type="search" placeholder="Search listings — title, description or place…" aria-label="Search marketplace listings" autocomplete="off">
+      <select id="marketLocation" aria-label="Filter listings by location">
+        <option value="all">📍 All locations</option>
+      </select>
     </div>
     <div class="vc-market-cats" role="group" aria-label="Marketplace categories">
       <button type="button" class="vc-market-cat active" data-market-cat="all">All</button>
@@ -1146,7 +1149,7 @@
 </nav>
 
 <!-- APPLICATION JAVASCRIPT -->
-<script src="./app.js?v=35.9"></script>
+<script src="./app.js?v=35.10"></script>
 <script>
 // Site-wide search: live results from disease pages + library files.
 // Typing shows instant matches; Enter opens the only match directly,
