@@ -1723,8 +1723,35 @@ function getProfilePanel() {
   return panel;
 }
 
+// Phase 2 (9 Dec 2026): richer public profile + notifications v1.
+// Uses only existing tables. Optional profile columns are probed with a
+// fallback query, so this works whether or not they exist yet. Only
+// whitelisted public fields are ever shown — never email or phone.
+async function fetchPublicProfile(userId) {
+  const extended = 'user_id,display_name,username,bio,location,category,avatar_url,created_at';
+  try {
+    const { data, error } = await db.from('profiles').select(extended).eq('user_id', userId).maybeSingle();
+    if (!error) return data || {};
+  } catch (e) { /* fall through to the basic query */ }
+  try {
+    const { data } = await db.from('profiles').select('user_id,display_name').eq('user_id', userId).maybeSingle();
+    return data || {};
+  } catch (e) { return {}; }
+}
+
+function vcRelativeTime(iso) {
+  const t = iso ? new Date(iso).getTime() : NaN;
+  if (!Number.isFinite(t)) return '';
+  const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s / 60) + 'm ago';
+  if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+  if (s < 2592000) return Math.floor(s / 86400) + 'd ago';
+  return new Date(t).toLocaleDateString();
+}
+
 async function openProfilePanel(userId) {
-  if (!VETCARE_FEATURES.profiles || !db || !userId) return;
+  if (!db || !userId) return;
   const homePage = document.getElementById('home');
   if (homePage?.classList.contains('hidden')) showPage('home');
   const panel = getProfilePanel();
@@ -1734,13 +1761,83 @@ async function openProfilePanel(userId) {
     panel.hidden = true;
     feedElement?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
-  await fetchProfileNames([userId]);
+  panel.appendChild(back);
+  const loading = document.createElement('p');
+  loading.className = 'muted';
+  loading.textContent = 'Loading profile…';
+  panel.appendChild(loading);
+  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const [profile] = await Promise.all([fetchPublicProfile(userId), fetchProfileNames([userId])]);
+  const displayName = profile.display_name || displayNameFor(userId);
+  if (profile.display_name) profileNameCache.set(userId, profile.display_name);
+
+  const selectCols = VETCARE_FEATURES.groups
+    ? 'id,content,created_at,group_slug,status'
+    : 'id,content,created_at';
+  const { data: posts, error: postsError } = await db.from('posts')
+    .select(selectCols)
+    .eq('user_id', userId)
+    .eq('is_hidden', false)
+    .order('created_at', { ascending: false }).limit(50);
+  let postCount = posts?.length || 0;
+  try {
+    const { count } = await db.from('posts')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', userId).eq('is_hidden', false);
+    if (typeof count === 'number') postCount = count;
+  } catch (e) { /* count falls back to loaded posts */ }
+
+  panel.replaceChildren(back);
+  const head = document.createElement('div');
+  head.className = 'vc-profile-head';
+  const avatar = document.createElement('span');
+  avatar.className = 'vc-profile-avatar';
+  if (profile.avatar_url && /^https:\/\//i.test(profile.avatar_url)) {
+    const img = document.createElement('img');
+    img.src = profile.avatar_url;
+    img.alt = '';
+    img.loading = 'lazy';
+    avatar.appendChild(img);
+  } else {
+    avatar.textContent = (displayName || 'V').trim().charAt(0).toUpperCase() || 'V';
+  }
+  const identity = document.createElement('div');
   const nameEl = document.createElement('h3');
-  nameEl.textContent = displayNameFor(userId);
+  nameEl.textContent = displayName;
+  identity.appendChild(nameEl);
+  if (profile.username) {
+    const u = document.createElement('p');
+    u.className = 'vc-profile-username';
+    u.textContent = '@' + String(profile.username).replace(/^@/, '');
+    identity.appendChild(u);
+  }
   const role = document.createElement('p');
   role.className = 'muted';
-  role.textContent = 'VetCare World Member';
-  panel.append(back, nameEl, role);
+  role.textContent = profile.category || 'VetCare World Member';
+  identity.appendChild(role);
+  head.append(avatar, identity);
+  panel.appendChild(head);
+
+  if (profile.bio) {
+    const bio = document.createElement('p');
+    bio.className = 'vc-profile-bio';
+    bio.textContent = profile.bio;
+    panel.appendChild(bio);
+  }
+  const facts = document.createElement('div');
+  facts.className = 'vc-profile-facts';
+  const addFact = text => {
+    const chip = document.createElement('span');
+    chip.textContent = text;
+    facts.appendChild(chip);
+  };
+  addFact('📝 ' + postCount + (postCount === 1 ? ' post' : ' posts'));
+  if (profile.location) addFact('📍 ' + profile.location);
+  const since = profile.created_at || (posts?.length ? posts[posts.length - 1].created_at : null);
+  if (since) addFact('🌱 Member since ' + new Date(since).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }));
+  panel.appendChild(facts);
+
   if (currentUser?.id === userId) {
     const editRow = document.createElement('div');
     editRow.className = 'vc-name-prompt';
@@ -1760,25 +1857,16 @@ async function openProfilePanel(userId) {
     editRow.append(label, input, save);
     panel.appendChild(editRow);
   }
+
   const listTitle = document.createElement('h4');
   listTitle.textContent = 'Posts';
   panel.appendChild(listTitle);
   const list = document.createElement('div');
   list.className = 'vc-profile-posts';
   panel.appendChild(list);
-  // Row Level Security decides what comes back: the public sees approved
-  // posts only; you also see your own pending posts (shown with a badge).
-  const selectCols = VETCARE_FEATURES.groups
-    ? 'id,content,created_at,group_slug,status'
-    : 'id,content,created_at';
-  const { data, error } = await db.from('posts')
-    .select(selectCols)
-    .eq('user_id', userId)
-    .eq('is_hidden', false)
-    .order('created_at', { ascending: false }).limit(50);
-  if (error) { list.textContent = 'Posts could not be loaded.'; return; }
-  if (!data?.length) { list.textContent = 'No posts yet.'; return; }
-  data.forEach(post => {
+  if (postsError) { list.textContent = 'Posts could not be loaded.'; return; }
+  if (!posts?.length) { list.textContent = 'No posts yet.'; return; }
+  posts.forEach(post => {
     const item = document.createElement('div');
     item.className = 'vc-profile-post';
     const meta = document.createElement('small');
@@ -1790,8 +1878,167 @@ async function openProfilePanel(userId) {
     if (VETCARE_FEATURES.askvetApproval && post.status === 'pending') item.appendChild(pendingBadge());
     list.appendChild(item);
   });
-  panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
+
+// Notifications v1: likes + comments on your own posts, polled at most
+// every 60s while the tab is visible. No new table; last-seen time is
+// kept in localStorage per user. All failures are silent.
+const VC_NOTIF_SEEN_KEY = 'vc-notif-seen-';
+let vcNotifItems = [];
+let vcNotifUserId = null;
+
+function vcNotifSeenAt(userId) {
+  try { return Number(localStorage.getItem(VC_NOTIF_SEEN_KEY + userId)) || 0; }
+  catch (e) { return 0; }
+}
+
+function ensureNotifBell() {
+  let wrap = document.getElementById('vcNotifWrap');
+  if (wrap) return wrap;
+  const actions = document.querySelector('.header-actions');
+  if (!actions) return null;
+  wrap = document.createElement('span');
+  wrap.id = 'vcNotifWrap';
+  wrap.className = 'vc-notif-wrap';
+  wrap.hidden = true;
+  const bell = document.createElement('button');
+  bell.type = 'button';
+  bell.id = 'vcNotifBell';
+  bell.className = 'vc-notif-bell';
+  bell.setAttribute('aria-label', 'Notifications');
+  bell.textContent = '🔔';
+  const badge = document.createElement('span');
+  badge.id = 'vcNotifBadge';
+  badge.className = 'vc-notif-badge';
+  badge.hidden = true;
+  const panel = document.createElement('div');
+  panel.id = 'vcNotifPanel';
+  panel.className = 'vc-notif-panel';
+  panel.hidden = true;
+  bell.appendChild(badge);
+  wrap.append(bell, panel);
+  actions.insertBefore(wrap, actions.firstChild);
+  bell.addEventListener('click', event => {
+    event.stopPropagation();
+    panel.hidden = !panel.hidden;
+    if (!panel.hidden) {
+      renderNotifPanel();
+      if (currentUser) {
+        try { localStorage.setItem(VC_NOTIF_SEEN_KEY + currentUser.id, String(Date.now())); } catch (e) {}
+        updateNotifBadge();
+      }
+    }
+  });
+  document.addEventListener('click', event => {
+    if (!panel.hidden && !wrap.contains(event.target)) panel.hidden = true;
+  });
+  return wrap;
+}
+
+function updateNotifBadge() {
+  const badge = document.getElementById('vcNotifBadge');
+  if (!badge || !currentUser) return;
+  const seen = vcNotifSeenAt(currentUser.id);
+  const unread = vcNotifItems.filter(item => item.time > seen).length;
+  badge.hidden = unread === 0;
+  badge.textContent = unread > 99 ? '99+' : String(unread);
+}
+
+function renderNotifPanel() {
+  const panel = document.getElementById('vcNotifPanel');
+  if (!panel) return;
+  panel.replaceChildren();
+  const title = document.createElement('strong');
+  title.textContent = 'Notifications';
+  panel.appendChild(title);
+  if (!vcNotifItems.length) {
+    const empty = document.createElement('p');
+    empty.className = 'muted';
+    empty.textContent = 'No likes or comments on your posts yet.';
+    panel.appendChild(empty);
+    return;
+  }
+  vcNotifItems.slice(0, 30).forEach(item => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'vc-notif-item';
+    const main = document.createElement('span');
+    main.textContent = item.type === 'like'
+      ? `♥ ${item.actorName} liked your post`
+      : `💬 ${item.actorName} commented: ${item.preview}`;
+    const meta = document.createElement('small');
+    meta.textContent = [item.postPreview, vcRelativeTime(item.iso)].filter(Boolean).join(' · ');
+    row.append(main, meta);
+    row.addEventListener('click', () => {
+      panel.hidden = true;
+      showPage('home');
+      const card = document.querySelector(`[data-post-id="${item.postId}"]`);
+      (card || feedElement)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (card) {
+        card.classList.add('vc-post-highlight');
+        setTimeout(() => card.classList.remove('vc-post-highlight'), 2500);
+      }
+    });
+    panel.appendChild(row);
+  });
+}
+
+async function refreshNotifications() {
+  const wrap = ensureNotifBell();
+  if (!wrap) return;
+  if (!currentUser || !db) {
+    wrap.hidden = true;
+    vcNotifItems = [];
+    vcNotifUserId = null;
+    return;
+  }
+  wrap.hidden = false;
+  try {
+    const { data: ownPosts, error } = await db.from('posts')
+      .select('id,content').eq('user_id', currentUser.id)
+      .order('created_at', { ascending: false }).limit(100);
+    if (error || !ownPosts?.length) { vcNotifItems = []; updateNotifBadge(); return; }
+    const ids = ownPosts.map(p => p.id);
+    const previewById = new Map(ownPosts.map(p => [p.id, (p.content || '').slice(0, 60)]));
+    let likes = [];
+    const likeQuery = cols => db.from('post_likes').select(cols).in('post_id', ids).neq('user_id', currentUser.id).limit(50);
+    let likeResult = await likeQuery('post_id,user_id,created_at');
+    if (likeResult.error) likeResult = await likeQuery('post_id,user_id');
+    if (!likeResult.error) likes = likeResult.data || [];
+    let comments = [];
+    const commentResult = await db.from('post_comments')
+      .select('id,post_id,user_id,content,created_at')
+      .in('post_id', ids).neq('user_id', currentUser.id)
+      .order('created_at', { ascending: false }).limit(50);
+    if (!commentResult.error) comments = commentResult.data || [];
+    await fetchProfileNames([...likes.map(l => l.user_id), ...comments.map(c => c.user_id)]);
+    const toItem = (row, type) => ({
+      type,
+      postId: row.post_id,
+      actorName: displayNameFor(row.user_id),
+      preview: (row.content || '').slice(0, 80),
+      postPreview: previewById.get(row.post_id) || '',
+      iso: row.created_at || null,
+      time: row.created_at ? new Date(row.created_at).getTime() : Date.now()
+    });
+    vcNotifItems = [
+      ...likes.map(row => toItem(row, 'like')),
+      ...comments.map(row => toItem(row, 'comment'))
+    ].sort((a, b) => b.time - a.time).slice(0, 50);
+    vcNotifUserId = currentUser.id;
+    updateNotifBadge();
+    const panel = document.getElementById('vcNotifPanel');
+    if (panel && !panel.hidden) renderNotifPanel();
+  } catch (e) { /* silent: notifications must never break the page */ }
+}
+
+setInterval(() => {
+  if (document.visibilityState === 'visible') refreshNotifications();
+}, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') refreshNotifications();
+});
+setTimeout(refreshNotifications, 4000);
 
 // Admin queue for Ask the Vet approval. Listed by loadCommunityModeration();
 // the section itself is part of the Admin Panel template below.
@@ -1885,10 +2132,12 @@ async function loadPosts() {
   for (const post of visiblePosts) {
     const card = document.createElement('article');
     card.className = 'post post-card';
+    card.dataset.postId = post.id;
     const head = document.createElement('div');
     head.className = 'post-head';
     const avatar = document.createElement('span');
-    avatar.className = 'avatar'; avatar.textContent = '👨‍🌾';
+    avatar.className = 'avatar vc-author-link'; avatar.textContent = '👨‍🌾';
+    avatar.addEventListener('click', () => openProfilePanel(post.user_id));
     const identity = document.createElement('div');
     const author = document.createElement('b');
     author.textContent = displayNameFor(post.user_id);
@@ -1974,7 +2223,13 @@ async function loadPostComments(postId, area) {
     // Pre-Phase 3 the label was the plain word "Member"; with profiles it
     // is the member's display name.
     const name = VETCARE_FEATURES.profiles ? displayNameFor(comment.user_id) : 'Member';
-    item.textContent = `${comment.content} — ${name}`;
+    const nameEl = document.createElement('b');
+    nameEl.textContent = name;
+    if (VETCARE_FEATURES.profiles) {
+      nameEl.classList.add('vc-author-link');
+      nameEl.addEventListener('click', () => openProfilePanel(comment.user_id));
+    }
+    item.append(document.createTextNode(`${comment.content} — `), nameEl);
     area.appendChild(item);
   });
 }
@@ -2049,13 +2304,15 @@ async function loadAskVetQuestions() {
   for (const post of questions) {
     const card = document.createElement('article');
     card.className = 'post post-card';
+    card.dataset.postId = post.id;
     const tag = document.createElement('span');
     tag.className = 'library-tag';
     tag.textContent = '❓ Question for the Vet';
     const head = document.createElement('div');
     head.className = 'post-head';
     const avatar = document.createElement('span');
-    avatar.className = 'avatar'; avatar.textContent = '👨‍🌾';
+    avatar.className = 'avatar vc-author-link'; avatar.textContent = '👨‍🌾';
+    avatar.addEventListener('click', () => openProfilePanel(post.user_id));
     const identity = document.createElement('div');
     const author = document.createElement('b');
     author.textContent = displayNameFor(post.user_id);
