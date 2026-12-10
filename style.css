@@ -2404,6 +2404,24 @@ body.vc-home-v2 .vc-earn-card .vc-earn-emoji { font-size: 28px; }
 body.vc-home-v2 .vc-earn-card b { display: block; font-size: 15px; color: #123c25; margin: 8px 0 4px; }
 body.vc-home-v2 .vc-earn-card small { display: block; font-size: 13px; color: #43564a; line-height: 1.45; }
 body.vc-home-v2 .vc-earn-card span { display: block; margin-top: 10px; font-size: 13px; font-weight: 700; color: #087a36; }
+/* 11 Dec: Premium & Earning Centre */
+body.vc-home-v2 .vc-premium-hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 20px}
+@media(max-width:900px){body.vc-home-v2 .vc-premium-hero{grid-template-columns:1fr}}
+body.vc-home-v2 .vc-premium-card{background:#fff;border:1px solid #dce9df;border-radius:18px;padding:18px;box-shadow:0 2px 12px rgba(8,75,40,.07);display:flex;flex-direction:column}
+body.vc-home-v2 .vc-premium-main{border:2px solid #d9a400;background:linear-gradient(180deg,#fffdf4,#fff)}
+body.vc-home-v2 .vc-premium-pill{display:inline-block;align-self:flex-start;background:#fff3cd;color:#7a5b00;border:1px solid #ecd27a;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+body.vc-home-v2 .vc-pill-free{background:#e6f4ea;color:#14532d;border-color:#bfe3cc}
+body.vc-home-v2 .vc-pill-soon{background:#eef2ff;color:#3730a3;border-color:#c7d2fe}
+body.vc-home-v2 .vc-premium-card h2{font-size:19px;color:#123c25;margin:12px 0 6px}
+body.vc-home-v2 .vc-premium-price{font-size:28px;font-weight:900;color:#087a36;margin:4px 0 8px}
+body.vc-home-v2 .vc-premium-price small{font-size:13px;font-weight:700;color:#5b7263}
+body.vc-home-v2 .vc-premium-card ul{margin:6px 0 12px;padding-left:20px;color:#43564a;font-size:14px;line-height:1.55}
+body.vc-home-v2 .vc-premium-card p{color:#43564a;font-size:14px;line-height:1.55}
+body.vc-home-v2 .vc-premium-btn{display:inline-block;margin-top:auto;text-align:center;background:#087a36;color:#fff!important;text-decoration:none;border:0;border-radius:999px;padding:11px 16px;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+body.vc-home-v2 .vc-btn-outline{background:#fff;color:#087a36!important;border:2px solid #087a36}
+body.vc-home-v2 .vc-premium-note{display:block;margin-top:10px;font-size:12px;color:#5b7263;line-height:1.45}
+body.vc-home-v2 .vc-earn-heading{color:#123c25;margin:8px 0 4px}
+
 
 /* 18 Nov: library login gating (view free, download/upload need login). */
 body.vc-home-v2 .vc-lib-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
