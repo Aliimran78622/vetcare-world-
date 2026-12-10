@@ -4194,3 +4194,6 @@ body.vc-home-v2 .vc-group-card .vc-member-count{display:block;margin-top:8px;col
 .vc-member-picker[hidden]{display:none!important}
 .vc-member-picker input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:999px}
 .vc-member-list{max-height:45vh;overflow:auto;margin-top:6px}
+
+.vc-open-card{position:relative}
+.vc-open-badge{position:absolute;top:8px;right:8px;z-index:2}
