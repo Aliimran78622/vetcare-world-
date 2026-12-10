@@ -1479,7 +1479,7 @@ function makeButton(label, className, handler) {
 // UI (group chips, group select, name prompt, photo input) stays hidden.
 // No user content is ever rendered with innerHTML here — textContent only,
 // and email addresses are never shown.
-const VETCARE_FEATURES = { groups: false, groupMembers: false, profiles: false, askvetApproval: false, askvetPhoto: false, marketplace: false };
+const VETCARE_FEATURES = { groups: false, groupMembers: false, profiles: false, askvetApproval: false, askvetPhoto: false, marketplace: false, messaging: false };
 const myGroupSlugs = new Set();
 const groupMemberCounts = {};
 const GROUPS = {
@@ -1562,6 +1562,12 @@ async function detectPhase3Features() {
     console.warn('Group members table not available:', error.message);
   }
   try {
+    const { error } = await db.from('messages').select('id').limit(1);
+    if (!error) VETCARE_FEATURES.messaging = true;
+  } catch (error) {
+    console.warn('Messages table not available:', error.message);
+  }
+  try {
     const { error } = await db.from('profiles').select('user_id').limit(1);
     if (!error) VETCARE_FEATURES.profiles = true;
   } catch (error) {
@@ -1579,6 +1585,9 @@ function applyPhase3Visibility() {
   if (groupRow) groupRow.hidden = !VETCARE_FEATURES.groups;
   const photoRow = document.getElementById('askVetPhotoRow');
   if (photoRow) photoRow.hidden = !VETCARE_FEATURES.askvetPhoto;
+  const msgNav = document.getElementById('messagesNavBtn');
+  if (msgNav) msgNav.hidden = !VETCARE_FEATURES.messaging;
+  if (VETCARE_FEATURES.messaging) refreshMessageBadge();
   if (VETCARE_FEATURES.groups) {
     renderGroupChips();
     populatePostGroupSelect();
@@ -1939,6 +1948,9 @@ async function openProfilePanel(userId) {
       }
     });
     followRow.appendChild(followBtn);
+    if (VETCARE_FEATURES.messaging) {
+      followRow.appendChild(makeButton('✉️ Message', 'vc-message-btn', () => openConversation(userId, displayName)));
+    }
     if (!currentUser) {
       const hint = document.createElement('span');
       hint.className = 'muted';
@@ -2165,6 +2177,148 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') refreshNotifications();
 });
 setTimeout(refreshNotifications, 4000);
+
+
+// Private messaging v1 (11 Dec 2026): 1-to-1 member messages.
+// Table + RLS from messages-setup.sql: only sender/recipient can read,
+// only the sender can insert as themselves, recipient can mark read.
+// UI stays hidden until the table is detected; all text via textContent.
+let vcActiveConversation = null; // { userId, name }
+let vcConversations = [];
+
+async function refreshMessageBadge() {
+  const badge = document.getElementById('messagesNavBadge');
+  if (!badge || !VETCARE_FEATURES.messaging || !db || !currentUser) { if (badge) badge.hidden = true; return; }
+  try {
+    const { count } = await db.from('messages').select('id', { count: 'exact', head: true })
+      .eq('recipient_id', currentUser.id).is('read_at', null);
+    badge.hidden = !count;
+    badge.textContent = count > 99 ? '99+' : String(count || '');
+  } catch (e) { badge.hidden = true; }
+}
+
+async function loadConversations() {
+  const list = document.getElementById('vcConversationList');
+  if (!list) return;
+  list.replaceChildren();
+  if (!VETCARE_FEATURES.messaging) { list.textContent = 'Messaging is not activated yet.'; return; }
+  if (!currentUser) {
+    const p = document.createElement('p'); p.className = 'muted';
+    p.textContent = 'Please log in to see your messages.';
+    const b = makeButton('🔐 Login / Register', 'vc-follow-btn', () => openVetCareLogin());
+    list.append(p, b); return;
+  }
+  list.textContent = 'Loading conversations…';
+  const { data, error } = await db.from('messages')
+    .select('id,sender_id,recipient_id,body,created_at,read_at')
+    .or(`sender_id.eq.${currentUser.id},recipient_id.eq.${currentUser.id}`)
+    .order('created_at', { ascending: false }).limit(300);
+  if (error) { list.textContent = 'Messages could not be loaded. Please try again.'; return; }
+  const byPartner = new Map();
+  (data || []).forEach(m => {
+    const partner = m.sender_id === currentUser.id ? m.recipient_id : m.sender_id;
+    if (!byPartner.has(partner)) byPartner.set(partner, { userId: partner, last: m, unread: 0 });
+    if (m.recipient_id === currentUser.id && !m.read_at) byPartner.get(partner).unread++;
+  });
+  vcConversations = [...byPartner.values()];
+  await fetchProfileNames(vcConversations.map(c => c.userId));
+  list.replaceChildren();
+  if (!vcConversations.length) {
+    const p = document.createElement('p'); p.className = 'muted';
+    p.textContent = 'No conversations yet. Open a member profile and tap ✉️ Message to start one.';
+    list.appendChild(p); return;
+  }
+  vcConversations.forEach(c => {
+    const name = displayNameFor(c.userId);
+    const row = makeButton('', 'vc-conversation-row', () => openConversation(c.userId, name));
+    const main = document.createElement('span');
+    main.textContent = name + (c.unread ? ` (${c.unread} new)` : '');
+    const preview = document.createElement('small');
+    preview.textContent = (c.last.body || '').slice(0, 80) + ' · ' + vcRelativeTime(c.last.created_at);
+    row.append(main, preview);
+    list.appendChild(row);
+  });
+  refreshMessageBadge();
+}
+
+async function openConversation(userId, name) {
+  if (!VETCARE_FEATURES.messaging) { showAuthMessage('Messaging is not activated yet.', true); return; }
+  if (!currentUser) { showAuthMessage('Please log in to send messages.', true); openVetCareLogin(); return; }
+  if (userId === currentUser.id) return;
+  vcActiveConversation = { userId, name: name || displayNameFor(userId) };
+  showPage('messages');
+  document.getElementById('vcConversationList').hidden = true;
+  const thread = document.getElementById('vcThread');
+  thread.hidden = false;
+  document.getElementById('vcThreadTitle').textContent = vcActiveConversation.name;
+  await loadThread();
+}
+
+async function loadThread() {
+  const box = document.getElementById('vcThreadMessages');
+  if (!box || !vcActiveConversation || !currentUser) return;
+  box.textContent = 'Loading…';
+  const me = currentUser.id, other = vcActiveConversation.userId;
+  const { data, error } = await db.from('messages')
+    .select('id,sender_id,recipient_id,body,created_at,read_at')
+    .or(`and(sender_id.eq.${me},recipient_id.eq.${other}),and(sender_id.eq.${other},recipient_id.eq.${me})`)
+    .order('created_at', { ascending: true }).limit(200);
+  if (error) { box.textContent = 'Conversation could not be loaded.'; return; }
+  box.replaceChildren();
+  if (!data?.length) {
+    const p = document.createElement('p'); p.className = 'muted';
+    p.textContent = 'No messages yet — say hello below.';
+    box.appendChild(p);
+  }
+  (data || []).forEach(m => {
+    const bubble = document.createElement('div');
+    bubble.className = 'vc-msg-bubble ' + (m.sender_id === me ? 'mine' : 'theirs');
+    const text = document.createElement('p'); text.textContent = m.body || '';
+    const meta = document.createElement('small'); meta.textContent = vcRelativeTime(m.created_at);
+    bubble.append(text, meta);
+    box.appendChild(bubble);
+  });
+  box.scrollTop = box.scrollHeight;
+  // Mark incoming as read (RLS allows recipient to update read_at only).
+  try {
+    await db.from('messages').update({ read_at: new Date().toISOString() })
+      .eq('sender_id', other).eq('recipient_id', me).is('read_at', null);
+    refreshMessageBadge();
+  } catch (e) { /* read receipts are best-effort */ }
+}
+
+document.getElementById('vcThreadBack')?.addEventListener('click', () => {
+  vcActiveConversation = null;
+  document.getElementById('vcThread').hidden = true;
+  const list = document.getElementById('vcConversationList');
+  list.hidden = false;
+  loadConversations();
+});
+document.getElementById('messagesNavBtn')?.addEventListener('click', () => {
+  document.getElementById('vcThread').hidden = true;
+  document.getElementById('vcConversationList').hidden = false;
+  loadConversations();
+});
+document.getElementById('vcMessageForm')?.addEventListener('submit', async event => {
+  event.preventDefault();
+  const input = document.getElementById('vcMessageInput');
+  const status = document.getElementById('vcMessageStatus');
+  const body = (input?.value || '').trim();
+  if (!body || !vcActiveConversation || !currentUser) return;
+  if (body.length > 2000) { status.textContent = 'Message is too long (max 2000 characters).'; return; }
+  const sendBtn = document.getElementById('vcMessageSend');
+  sendBtn.disabled = true;
+  const { error } = await db.from('messages').insert({
+    sender_id: currentUser.id, recipient_id: vcActiveConversation.userId, body
+  });
+  sendBtn.disabled = false;
+  if (error) { status.textContent = 'Could not send: ' + error.message; return; }
+  input.value = '';
+  status.textContent = '';
+  await loadThread();
+});
+setInterval(() => { if (document.visibilityState === 'visible') refreshMessageBadge(); }, 60000);
+setTimeout(refreshMessageBadge, 5000);
 
 // Admin queue for Ask the Vet approval. Listed by loadCommunityModeration();
 // the section itself is part of the Admin Panel template below.

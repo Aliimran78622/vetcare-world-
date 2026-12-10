@@ -207,6 +207,10 @@
     👥 <span data-en="Communities" data-ur="کمیونٹیز">Communities</span>
   </button>
 
+  <button class="nav" id="messagesNavBtn" data-target="messages" type="button" hidden>
+    ✉️ <span data-en="Messages" data-ur="پیغامات">Messages</span> <span id="messagesNavBadge" class="vc-msg-nav-badge" hidden></span>
+  </button>
+
   <button class="nav" data-target="askvet" type="button">
     ❓ <span data-en="Ask the Vet" data-ur="ڈاکٹر سے پوچھیں">Ask the Vet</span>
   </button>
@@ -1184,6 +1188,26 @@
     </div>
   </section>
 
+  <!-- PRIVATE MESSAGES (11 Dec 2026): members-only 1-to-1 messaging.
+       Hidden in nav until the messages table is detected by app.js. -->
+  <section id="messages" class="page hidden">
+    <h1>✉️ Messages / پیغامات</h1>
+    <p class="muted">Private messages between VetCare World members. Never share passwords, bank details or advance payments with strangers.</p>
+    <div id="vcMessagesApp" class="vc-messages-app">
+      <div id="vcConversationList" class="vc-conversation-list" aria-live="polite"></div>
+      <div id="vcThread" class="vc-thread" hidden>
+        <button type="button" id="vcThreadBack" class="vc-thread-back">← All conversations</button>
+        <h2 id="vcThreadTitle">Conversation</h2>
+        <div id="vcThreadMessages" class="vc-thread-messages" aria-live="polite"></div>
+        <form id="vcMessageForm" class="vc-message-form">
+          <textarea id="vcMessageInput" rows="2" maxlength="2000" placeholder="Write a message…" aria-label="Write a message"></textarea>
+          <button type="submit" id="vcMessageSend" class="primary">Send</button>
+        </form>
+        <p id="vcMessageStatus" class="muted" role="status"></p>
+      </div>
+    </div>
+  </section>
+
   <!-- ASK THE VET -->
   <section id="askvet" class="page hidden">
     <h1 data-en="❓ Ask the Vet" data-ur="❓ ڈاکٹر سے پوچھیں">❓ Ask the Vet</h1>
@@ -1257,7 +1281,7 @@
 </nav>
 
 <!-- APPLICATION JAVASCRIPT -->
-<script src="./app.js?v=35.14"></script>
+<script src="./app.js?v=35.15"></script>
 <script>
 // Site-wide search: live results from disease pages + library files.
 // Typing shows instant matches; Enter opens the only match directly,
