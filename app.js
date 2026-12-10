@@ -1561,12 +1561,7 @@ async function detectPhase3Features() {
   } catch (error) {
     console.warn('Group members table not available:', error.message);
   }
-  try {
-    const { error } = await db.from('messages').select('id').limit(1);
-    if (!error) VETCARE_FEATURES.messaging = true;
-  } catch (error) {
-    console.warn('Messages table not available:', error.message);
-  }
+  await detectMessagingFeature();
   try {
     const { error } = await db.from('profiles').select('user_id').limit(1);
     if (!error) VETCARE_FEATURES.profiles = true;
@@ -2185,6 +2180,34 @@ setTimeout(refreshNotifications, 4000);
 // UI stays hidden until the table is detected; all text via textContent.
 let vcActiveConversation = null; // { userId, name }
 let vcConversations = [];
+let vcOpeningThread = false;
+let vcMembers = [];
+
+// The messages table grants access to signed-in members only, so a probe
+// made before login (or before the session is restored) fails even when
+// the table exists. Re-probe after login/session restore and whenever
+// messaging is opened while signed in.
+async function detectMessagingFeature() {
+  if (!db || VETCARE_FEATURES.messaging) return VETCARE_FEATURES.messaging;
+  try {
+    const { error } = await db.from('messages').select('id').limit(1);
+    if (!error) VETCARE_FEATURES.messaging = true;
+  } catch (error) {
+    console.warn('Messages table not available:', error.message);
+  }
+  const msgNav = document.getElementById('messagesNavBtn');
+  if (msgNav) msgNav.hidden = !VETCARE_FEATURES.messaging;
+  return VETCARE_FEATURES.messaging;
+}
+
+async function recheckMessagingAfterLogin() {
+  if (!currentUser) return;
+  if (await detectMessagingFeature()) {
+    refreshMessageBadge();
+    const page = document.getElementById('messages');
+    if (page && !page.classList.contains('hidden') && !vcActiveConversation) loadConversations();
+  }
+}
 
 async function refreshMessageBadge() {
   const badge = document.getElementById('messagesNavBadge');
@@ -2200,6 +2223,7 @@ async function refreshMessageBadge() {
 async function loadConversations() {
   const list = document.getElementById('vcConversationList');
   if (!list) return;
+  if (!VETCARE_FEATURES.messaging && currentUser) await detectMessagingFeature();
   list.replaceChildren();
   if (!VETCARE_FEATURES.messaging) { list.textContent = 'Messaging is not activated yet.'; return; }
   if (!currentUser) {
@@ -2225,7 +2249,7 @@ async function loadConversations() {
   list.replaceChildren();
   if (!vcConversations.length) {
     const p = document.createElement('p'); p.className = 'muted';
-    p.textContent = 'No conversations yet. Open a member profile and tap ✉️ Message to start one.';
+    p.textContent = 'No conversations yet. Tap ✉️ New Message above and choose a member to start one.';
     list.appendChild(p); return;
   }
   vcConversations.forEach(c => {
@@ -2242,11 +2266,16 @@ async function loadConversations() {
 }
 
 async function openConversation(userId, name) {
-  if (!VETCARE_FEATURES.messaging) { showAuthMessage('Messaging is not activated yet.', true); return; }
   if (!currentUser) { showAuthMessage('Please log in to send messages.', true); openVetCareLogin(); return; }
+  if (!VETCARE_FEATURES.messaging) await detectMessagingFeature();
+  if (!VETCARE_FEATURES.messaging) { showAuthMessage('Messaging is not activated yet.', true); return; }
   if (userId === currentUser.id) return;
   vcActiveConversation = { userId, name: name || displayNameFor(userId) };
+  const picker = document.getElementById('vcMemberPicker');
+  if (picker) picker.hidden = true;
+  vcOpeningThread = true;
   showPage('messages');
+  vcOpeningThread = false;
   document.getElementById('vcConversationList').hidden = true;
   const thread = document.getElementById('vcThread');
   thread.hidden = false;
@@ -2294,11 +2323,87 @@ document.getElementById('vcThreadBack')?.addEventListener('click', () => {
   list.hidden = false;
   loadConversations();
 });
-document.getElementById('messagesNavBtn')?.addEventListener('click', () => {
-  document.getElementById('vcThread').hidden = true;
-  document.getElementById('vcConversationList').hidden = false;
-  loadConversations();
+// New Message: pick any member to start a conversation. Members come
+// from public profiles plus recent community post authors (many members
+// have no profile row yet); names are display names only, never emails.
+function renderMemberPicker() {
+  const list = document.getElementById('vcMemberList');
+  if (!list) return;
+  const q = (document.getElementById('vcMemberSearch')?.value || '').trim().toLowerCase();
+  const shown = vcMembers.filter(m => !q || m.name.toLowerCase().includes(q));
+  list.replaceChildren();
+  if (!shown.length) {
+    const p = document.createElement('p'); p.className = 'muted';
+    p.textContent = vcMembers.length ? 'No member matches that name.' : 'No members found yet. Members appear here after they join the community.';
+    list.appendChild(p); return;
+  }
+  shown.slice(0, 100).forEach(m => {
+    const row = makeButton('', 'vc-conversation-row', () => openConversation(m.userId, m.name));
+    const main = document.createElement('span');
+    main.textContent = '👤 ' + m.name;
+    const hint = document.createElement('small');
+    hint.textContent = 'Tap to send a message';
+    row.append(main, hint);
+    list.appendChild(row);
+  });
+}
+
+async function loadMemberPicker() {
+  const list = document.getElementById('vcMemberList');
+  if (!list) return;
+  if (!currentUser) {
+    list.replaceChildren();
+    const p = document.createElement('p'); p.className = 'muted';
+    p.textContent = 'Please log in to message members.';
+    const b = makeButton('🔐 Login / Register', 'vc-follow-btn', () => openVetCareLogin());
+    list.append(p, b); return;
+  }
+  if (!VETCARE_FEATURES.messaging) await detectMessagingFeature();
+  list.textContent = 'Loading members…';
+  const byId = new Map();
+  try {
+    const { data } = await db.from('profiles').select('user_id,display_name').limit(300);
+    (data || []).forEach(r => {
+      if (r.user_id) {
+        byId.set(r.user_id, r.display_name || null);
+        if (r.display_name) profileNameCache.set(r.user_id, r.display_name);
+      }
+    });
+  } catch (e) { /* profiles optional; post authors below still work */ }
+  try {
+    const { data } = await db.from('posts').select('user_id')
+      .order('created_at', { ascending: false }).limit(300);
+    (data || []).forEach(r => { if (r.user_id && !byId.has(r.user_id)) byId.set(r.user_id, null); });
+  } catch (e) { /* keep whatever profiles gave us */ }
+  byId.delete(currentUser.id);
+  vcMembers = [...byId.entries()]
+    .map(([userId, name]) => ({ userId, name: name || 'VetCare World Member', named: !!name }))
+    .sort((a, b) => (b.named - a.named) || a.name.localeCompare(b.name));
+  renderMemberPicker();
+}
+
+document.getElementById('vcNewMessageBtn')?.addEventListener('click', () => {
+  const picker = document.getElementById('vcMemberPicker');
+  if (!picker) return;
+  picker.hidden = !picker.hidden;
+  if (!picker.hidden) loadMemberPicker();
 });
+document.getElementById('vcMemberSearch')?.addEventListener('input', renderMemberPicker);
+
+// Load the inbox whenever the Messages page is opened, from every route
+// (menu, homepage card, footer, #messages link) — not only the nav button.
+const messagesShowPage = showPage;
+showPage = function (pageId) {
+  messagesShowPage(pageId);
+  if (pageId === 'messages' && !vcOpeningThread) {
+    vcActiveConversation = null;
+    const thread = document.getElementById('vcThread');
+    if (thread) thread.hidden = true;
+    const list = document.getElementById('vcConversationList');
+    if (list) list.hidden = false;
+    loadConversations();
+  }
+};
 document.getElementById('vcMessageForm')?.addEventListener('submit', async event => {
   event.preventDefault();
   const input = document.getElementById('vcMessageInput');
@@ -4753,10 +4858,12 @@ async function initializeVetCareWorld() {
   const { data, error } = await db.auth.getSession();
   if (error) console.warn('Session restore:', error.message);
   updateAuthDisplay(data?.session?.user || null);
+  await recheckMessagingAfterLogin();
 
   db.auth.onAuthStateChange((_event, session) => {
     updateAuthDisplay(session?.user || null);
     loadGroupMembers();
+    recheckMessagingAfterLogin();
   });
 
   await maybeShowNamePrompt();

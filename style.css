@@ -4188,3 +4188,9 @@ body.vc-home-v2 .vc-group-card .vc-member-count{display:block;margin-top:8px;col
 .vc-open-card{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #dcefe1;border-radius:16px;padding:10px;text-decoration:none;color:#173d26;font-family:inherit;font-size:15px;text-align:left;cursor:pointer;box-shadow:0 4px 14px rgba(20,80,45,.08)}
 .vc-open-photo{display:block;height:110px;border-radius:12px;background-size:cover;background-position:center}
 @media(max-width:760px){.vc-open-grid{grid-template-columns:1fr 1fr}.vc-open-quiz-photo{flex-basis:38%;min-height:150px}.vc-open-quiz-body{padding:16px}}
+
+.vc-new-message-btn{margin:6px 0 12px}
+.vc-member-picker{border:1px solid #dcefe1;border-radius:14px;padding:12px;margin-bottom:14px;background:#fbfefc}
+.vc-member-picker[hidden]{display:none!important}
+.vc-member-picker input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:999px}
+.vc-member-list{max-height:45vh;overflow:auto;margin-top:6px}

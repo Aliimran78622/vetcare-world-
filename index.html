@@ -28,7 +28,7 @@
 
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=36.8">
+  <link rel="stylesheet" href="./style.css?v=36.9">
   <link rel="preload" as="image" href="./home5-hero.jpg" media="(min-width: 701px)" fetchpriority="high">
   <link rel="preload" as="image" href="./home5-hero-mobile.jpg" media="(max-width: 700px)" fetchpriority="high">
 
@@ -1230,6 +1230,11 @@
     <h1>✉️ Messages / پیغامات</h1>
     <p class="muted">Private messages between VetCare World members. Never share passwords, bank details or advance payments with strangers.</p>
     <div id="vcMessagesApp" class="vc-messages-app">
+      <button type="button" id="vcNewMessageBtn" class="primary vc-new-message-btn">✉️ New Message / نیا پیغام</button>
+      <div id="vcMemberPicker" class="vc-member-picker" hidden>
+        <input type="search" id="vcMemberSearch" placeholder="Search member name… / ممبر کا نام تلاش کریں" aria-label="Search members">
+        <div id="vcMemberList" class="vc-member-list" aria-live="polite"></div>
+      </div>
       <div id="vcConversationList" class="vc-conversation-list" aria-live="polite"></div>
       <div id="vcThread" class="vc-thread" hidden>
         <button type="button" id="vcThreadBack" class="vc-thread-back">← All conversations</button>
@@ -1317,7 +1322,7 @@
 </nav>
 
 <!-- APPLICATION JAVASCRIPT -->
-<script src="./app.js?v=35.16"></script>
+<script src="./app.js?v=35.17"></script>
 <script>
 // Site-wide search: live results from disease pages + library files.
 // Typing shows instant matches; Enter opens the only match directly,
