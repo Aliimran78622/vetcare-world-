@@ -1479,7 +1479,9 @@ function makeButton(label, className, handler) {
 // UI (group chips, group select, name prompt, photo input) stays hidden.
 // No user content is ever rendered with innerHTML here — textContent only,
 // and email addresses are never shown.
-const VETCARE_FEATURES = { groups: false, profiles: false, askvetApproval: false, askvetPhoto: false, marketplace: false };
+const VETCARE_FEATURES = { groups: false, groupMembers: false, profiles: false, askvetApproval: false, askvetPhoto: false, marketplace: false };
+const myGroupSlugs = new Set();
+const groupMemberCounts = {};
 const GROUPS = {
   general: { emoji: '💬', label: 'General' },
   dairy: { emoji: '🥛', label: 'Dairy Farming' },
@@ -1554,6 +1556,12 @@ async function detectPhase3Features() {
     console.warn('Phase 3 posts columns not available:', error.message);
   }
   try {
+    const { error } = await db.from('group_members').select('user_id,group_slug').limit(1);
+    if (!error) VETCARE_FEATURES.groupMembers = true;
+  } catch (error) {
+    console.warn('Group members table not available:', error.message);
+  }
+  try {
     const { error } = await db.from('profiles').select('user_id').limit(1);
     if (!error) VETCARE_FEATURES.profiles = true;
   } catch (error) {
@@ -1575,7 +1583,23 @@ function applyPhase3Visibility() {
     renderGroupChips();
     populatePostGroupSelect();
     updateJoinButtons();
+    loadGroupMembers();
   }
+}
+
+async function loadGroupMembers() {
+  if (!VETCARE_FEATURES.groupMembers || !db) return;
+  try {
+    const { data, error } = await db.from('group_members').select('user_id,group_slug').limit(5000);
+    if (error) return;
+    Object.keys(groupMemberCounts).forEach(k => delete groupMemberCounts[k]);
+    myGroupSlugs.clear();
+    (data || []).forEach(r => {
+      groupMemberCounts[r.group_slug] = (groupMemberCounts[r.group_slug] || 0) + 1;
+      if (currentUser && r.user_id === currentUser.id) myGroupSlugs.add(r.group_slug);
+    });
+    updateJoinButtons();
+  } catch (e) { console.warn('Group members load:', e.message); }
 }
 
 function renderGroupChips() {
@@ -1627,9 +1651,17 @@ function populatePostGroupSelect() {
 function updateJoinButtons() {
   const home = homeGroupSlug();
   document.querySelectorAll('.vc-join-btn').forEach(button => {
-    const isHome = !!home && button.dataset.join === home;
-    button.classList.toggle('joined', isHome);
-    button.textContent = isHome ? '✓ Joined — your home group' : 'Join Community';
+    const slug = button.dataset.join;
+    const joined = VETCARE_FEATURES.groupMembers ? myGroupSlugs.has(slug) : (!!home && slug === home);
+    button.classList.toggle('joined', joined);
+    button.textContent = joined ? '✓ Joined — tap to leave' : 'Join Community';
+    const card = button.closest('.vc-group-card');
+    if (card && VETCARE_FEATURES.groupMembers) {
+      let badge = card.querySelector('.vc-member-count');
+      if (!badge) { badge = document.createElement('small'); badge.className = 'vc-member-count'; button.before(badge); }
+      const n = groupMemberCounts[slug] || 0;
+      badge.textContent = '👥 ' + n + (n === 1 ? ' member' : ' members');
+    }
   });
 }
 
@@ -1638,12 +1670,26 @@ function updateJoinButtons() {
 // saves the group as the member's home group (this browser only), filters
 // the feed to it and opens the feed.
 document.querySelectorAll('.vc-join-btn').forEach(button => {
-  button.addEventListener('click', () => {
+  button.addEventListener('click', async () => {
     if (!VETCARE_FEATURES.groups) return;
     const slug = button.dataset.join;
     if (!GROUPS[slug]) return;
     if (!currentUser) { showAuthMessage('Please log in to join a community.', true); openVetCareLogin(); return; }
-    try { localStorage.setItem(HOME_GROUP_KEY, slug); } catch (e) { /* private mode: join still works for this visit */ }
+    if (VETCARE_FEATURES.groupMembers && myGroupSlugs.has(slug)) {
+      const { error } = await db.from('group_members').delete().eq('user_id', currentUser.id).eq('group_slug', slug);
+      if (error) { showAuthMessage('Could not leave: ' + error.message, true); return; }
+      myGroupSlugs.delete(slug);
+      groupMemberCounts[slug] = Math.max(0, (groupMemberCounts[slug] || 1) - 1);
+      updateJoinButtons();
+      showAuthMessage(`You left ${GROUPS[slug].label}.`);
+      return;
+    }
+    if (VETCARE_FEATURES.groupMembers) {
+      const { error } = await db.from('group_members').insert({ user_id: currentUser.id, group_slug: slug });
+      if (error && !/duplicate|unique/i.test(error.message)) { showAuthMessage('Could not join: ' + error.message, true); return; }
+      if (!myGroupSlugs.has(slug)) { myGroupSlugs.add(slug); groupMemberCounts[slug] = (groupMemberCounts[slug] || 0) + 1; }
+    }
+    try { localStorage.setItem(HOME_GROUP_KEY, slug); } catch (e) {}
     const select = document.getElementById('postGroup');
     if (select) select.value = slug;
     updateJoinButtons();
@@ -4476,6 +4522,7 @@ async function initializeVetCareWorld() {
 
   db.auth.onAuthStateChange((_event, session) => {
     updateAuthDisplay(session?.user || null);
+    loadGroupMembers();
   });
 
   await maybeShowNamePrompt();
