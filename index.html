@@ -28,7 +28,7 @@
 
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=36.6">
+  <link rel="stylesheet" href="./style.css?v=36.7">
   <link rel="preload" as="image" href="./home5-hero.jpg" media="(min-width: 701px)" fetchpriority="high">
   <link rel="preload" as="image" href="./home5-hero-mobile.jpg" media="(max-width: 700px)" fetchpriority="high">
 
@@ -1069,7 +1069,20 @@
       <select id="marketLocation" aria-label="Filter listings by location">
         <option value="all">📍 All locations</option>
       </select>
+      <select id="marketSort" aria-label="Sort listings">
+        <option value="new">🆕 Newest first</option>
+        <option value="price-low">💰 Price: low to high</option>
+        <option value="price-high">💰 Price: high to low</option>
+      </select>
+      <select id="marketPrice" aria-label="Filter by price">
+        <option value="all">💵 All prices</option>
+        <option value="0-50000">Up to Rs 50,000</option>
+        <option value="50000-200000">Rs 50,000 – 200,000</option>
+        <option value="200000-500000">Rs 200,000 – 500,000</option>
+        <option value="500000-999999999">Above Rs 500,000</option>
+      </select>
     </div>
+    <p id="marketResultCount" class="vc-market-count" role="status"></p>
     <div class="vc-market-cats" role="group" aria-label="Marketplace categories">
       <button type="button" class="vc-market-cat active" data-market-cat="all">All</button>
       <button type="button" class="vc-market-cat" data-market-cat="cattle">🐂 Cattle</button>
@@ -1281,7 +1294,7 @@
 </nav>
 
 <!-- APPLICATION JAVASCRIPT -->
-<script src="./app.js?v=35.15"></script>
+<script src="./app.js?v=35.16"></script>
 <script>
 // Site-wide search: live results from disease pages + library files.
 // Typing shows instant matches; Enter opens the only match directly,

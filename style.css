@@ -4161,3 +4161,18 @@ body.vc-home-v2 .vc-group-card .vc-member-count{display:block;margin-top:8px;col
 .vc-msg-bubble.theirs{justify-self:start;background:#eef4ef;color:inherit;border-bottom-left-radius:4px}
 .vc-message-form{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
 .vc-message-form textarea{flex:1;font:inherit;padding:10px;border:1px solid var(--line);border-radius:12px;resize:vertical}
+
+/* Marketplace expansion 11 Dec 2026 */
+.vc-market-search{display:flex;flex-wrap:wrap;gap:8px}
+.vc-market-search input{flex:1 1 220px}
+.vc-market-search select{border:1px solid #cfe6d4;border-radius:999px;padding:10px 12px;font-size:13px;font-family:inherit;background:#fbfefc;color:#123c25}
+.vc-market-count{font-size:13px;color:#5b7263;margin:8px 2px}
+.vc-listing-stars{color:#b8860b;font-weight:800;font-size:13px;margin-top:4px}
+.vc-listing-seller{font-size:12px;color:#43564a;margin-top:2px}
+.vc-detail-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.vc-detail-seller-btn{border:1px solid #cfe6d4;background:#f2f8f3;color:#14532d;border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer;font-family:inherit}
+.vc-reviews{margin-top:18px;border-top:1px solid #e3efe5;padding-top:12px}
+.vc-review-item{font-size:14px;color:#234331;margin:6px 0;overflow-wrap:anywhere}
+.vc-review-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.vc-review-form select,.vc-review-form input{border:1px solid #cfe6d4;border-radius:10px;padding:9px 11px;font-family:inherit}
+.vc-review-form input{flex:1 1 200px}

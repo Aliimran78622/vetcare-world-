@@ -1479,7 +1479,7 @@ function makeButton(label, className, handler) {
 // UI (group chips, group select, name prompt, photo input) stays hidden.
 // No user content is ever rendered with innerHTML here — textContent only,
 // and email addresses are never shown.
-const VETCARE_FEATURES = { groups: false, groupMembers: false, profiles: false, askvetApproval: false, askvetPhoto: false, marketplace: false, messaging: false };
+const VETCARE_FEATURES = { groups: false, groupMembers: false, profiles: false, askvetApproval: false, askvetPhoto: false, marketplace: false, messaging: false, marketReviews: false };
 const myGroupSlugs = new Set();
 const groupMemberCounts = {};
 const GROUPS = {
@@ -2746,6 +2746,9 @@ let marketActiveLocation = 'all';
 let marketDetailListing = null;
 let marketSupabaseRows = [];
 let marketFetching = false;
+let marketSortMode = 'new';
+let marketPriceRange = 'all';
+let marketReviewsByListing = new Map();
 
 function marketCategoryFor(slug) {
   return MARKET_CATEGORIES[slug] || MARKET_LEGACY_CATEGORIES[slug] || MARKET_CATEGORIES.other;
@@ -2826,6 +2829,7 @@ async function detectPhase4Marketplace() {
     const { error } = await db.from('marketplace_listings').select('id').limit(1);
     if (!error) {
       VETCARE_FEATURES.marketplace = true;
+      try { const rv = await db.from('marketplace_reviews').select('id').limit(1); if (!rv.error) VETCARE_FEATURES.marketReviews = true; } catch (e) {}
       await refreshMarketplaceListings();
     }
   } catch (error) {
@@ -2846,6 +2850,7 @@ async function refreshMarketplaceListings() {
       .limit(100);
     if (error) { console.warn('Marketplace listings could not be loaded:', error.message); return; }
     marketSupabaseRows = data || [];
+    await loadMarketReviews();
     renderMarketplace();
     renderHomeMarket();
   } catch (error) {
@@ -2853,6 +2858,23 @@ async function refreshMarketplaceListings() {
   } finally { marketFetching = false; }
 }
 
+async function loadMarketReviews() {
+  marketReviewsByListing = new Map();
+  if (!VETCARE_FEATURES.marketReviews || !db || !marketSupabaseRows.length) return;
+  try {
+    const ids = marketSupabaseRows.map(x => String(x.id));
+    const { data, error } = await db.from('marketplace_reviews').select('listing_id,rating,body,reviewer_name,created_at').in('listing_id', ids).order('created_at', { ascending: false }).limit(500);
+    if (error) return;
+    (data || []).forEach(rv => { const k = String(rv.listing_id); if (!marketReviewsByListing.has(k)) marketReviewsByListing.set(k, []); marketReviewsByListing.get(k).push(rv); });
+  } catch (e) {}
+}
+function marketReviewSummary(listing) {
+  const list = marketReviewsByListing.get(String(listing.id)) || [];
+  if (!list.length) return null;
+  const avg = list.reduce((s, x) => s + Number(x.rating || 0), 0) / list.length;
+  return { avg, count: list.length, list };
+}
+function marketStarsText(avg) { const full = Math.round(avg); return '★'.repeat(full) + '☆'.repeat(Math.max(0, 5 - full)); }
 function marketVisibleListings() {
   if (VETCARE_FEATURES.marketplace) {
     // Hidden listings are visible only to their own seller (RLS returns
@@ -2866,12 +2888,21 @@ function marketVisibleListings() {
 }
 function marketFilteredListings() {
   const q = marketSearchQuery.trim().toLowerCase();
-  return marketVisibleListings().filter(l => {
+  const list = marketVisibleListings().filter(l => {
     if (marketActiveCat !== 'all' && l.category !== marketActiveCat) return false;
     if (marketActiveLocation !== 'all' && (l.location || '').trim().toLowerCase() !== marketActiveLocation) return false;
+    if (marketPriceRange !== 'all') {
+      if (l.price_pkr === null || l.price_pkr === undefined) return false;
+      const [lo, hi] = marketPriceRange.split('-').map(Number);
+      if (!(l.price_pkr >= lo && l.price_pkr <= hi)) return false;
+    }
     if (!q) return true;
-    return [l.title, l.description, l.location].some(v => (v || '').toLowerCase().includes(q));
+    return [l.title, l.description, l.location, l.seller_name, marketCategoryFor(l.category).label].some(v => (v || '').toLowerCase().includes(q));
   });
+  if (marketSortMode === 'price-low') list.sort((a, b) => (a.price_pkr ?? Infinity) - (b.price_pkr ?? Infinity));
+  else if (marketSortMode === 'price-high') list.sort((a, b) => (b.price_pkr ?? -1) - (a.price_pkr ?? -1));
+  else list.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+  return list;
 }
 
 function marketCardFor(listing, openHandler) {
@@ -2905,6 +2936,9 @@ function marketCardFor(listing, openHandler) {
   meta.appendChild(price);
   meta.appendChild(document.createTextNode(' · ' + cat.label + (listing.location ? ' · ' + listing.location : '')));
   card.append(title, desc, meta);
+  const sum = marketReviewSummary(listing);
+  if (sum) { const st = document.createElement('div'); st.className = 'vc-listing-stars'; st.textContent = marketStarsText(sum.avg) + ' ' + sum.avg.toFixed(1) + ' (' + sum.count + ' review' + (sum.count === 1 ? '' : 's') + ')'; card.appendChild(st); }
+  if (listing.seller_name) { const sn = document.createElement('div'); sn.className = 'vc-listing-seller'; sn.textContent = '👤 ' + listing.seller_name; card.appendChild(sn); }
   if (listing.mine) {
     const badge = document.createElement('span');
     badge.className = 'vc-listing-mine';
@@ -2968,6 +3002,15 @@ function renderMarketplace() {
   if (!grid) return;
   renderMarketLocations();
   const list = marketFilteredListings();
+  const countEl = document.getElementById('marketResultCount');
+  if (countEl) countEl.textContent = VETCARE_FEATURES.marketplace ? (list.length + ' listing' + (list.length === 1 ? '' : 's') + ' found') : '';
+  document.querySelectorAll('[data-market-cat]').forEach(btn => {
+    const c = btn.getAttribute('data-market-cat');
+    const n = c === 'all' ? marketVisibleListings().length : marketVisibleListings().filter(l => l.category === c).length;
+    const base = btn.dataset.baseLabel || btn.textContent.replace(/ \(\d+\)$/, '');
+    btn.dataset.baseLabel = base;
+    btn.textContent = base + ' (' + n + ')';
+  });
   grid.replaceChildren();
   if (!list.length) {
     const empty = document.createElement('div');
@@ -3003,7 +3046,7 @@ function setMarketBrowseVisible(visible) {
     const el = document.getElementById(id);
     if (el) el.hidden = !visible;
   });
-  document.querySelectorAll('#market .vc-market-cats, #market .vc-market-search, #market .vc-listing-form-box').forEach(el => { el.hidden = !visible; });
+  document.querySelectorAll('#market .vc-market-cats, #market .vc-market-search, #market .vc-listing-form-box, #marketResultCount').forEach(el => { el.hidden = !visible; });
   if (visible) renderMarketOldListings();
 }
 
@@ -3088,6 +3131,41 @@ function openMarketDetail(listing) {
   // Report listing (9 Dec 2026): no reports table exists, so the
   // report goes to the clinic WhatsApp as a prefilled message naming
   // the listing — the admin can then hide/delete it in the panel.
+  if (listing.seller_id && listing.source === 'supabase') {
+    const actions = document.createElement('div'); actions.className = 'vc-detail-actions';
+    actions.appendChild(makeButton('👤 View seller profile', 'vc-detail-seller-btn', () => openProfilePanel(listing.seller_id)));
+    if (!listing.mine) actions.appendChild(makeButton('✉️ Message seller', 'vc-detail-seller-btn', () => openConversation(listing.seller_id, listing.seller_name || 'Seller')));
+    detail.appendChild(actions);
+  }
+  if (listing.source === 'supabase') {
+    const box = document.createElement('div'); box.className = 'vc-reviews';
+    const h = document.createElement('h3'); h.textContent = '⭐ Reviews'; box.appendChild(h);
+    const sum = marketReviewSummary(listing);
+    if (!VETCARE_FEATURES.marketReviews) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Reviews are coming soon.'; box.appendChild(p); }
+    else if (!sum) { const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'No reviews yet — be the first.'; box.appendChild(p); }
+    else {
+      const head = document.createElement('p'); head.className = 'vc-listing-stars'; head.textContent = marketStarsText(sum.avg) + ' ' + sum.avg.toFixed(1) + ' · ' + sum.count + ' review' + (sum.count === 1 ? '' : 's'); box.appendChild(head);
+      sum.list.slice(0, 10).forEach(rv => { const p = document.createElement('p'); p.className = 'vc-review-item'; p.textContent = marketStarsText(Number(rv.rating)) + ' ' + (rv.reviewer_name || 'Member') + (rv.body ? ' — ' + rv.body : ''); box.appendChild(p); });
+    }
+    if (VETCARE_FEATURES.marketReviews && currentUser && !listing.mine) {
+      const form = document.createElement('form'); form.className = 'vc-review-form';
+      const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Your rating');
+      [5,4,3,2,1].forEach(n => { const o = document.createElement('option'); o.value = n; o.textContent = n + ' star' + (n === 1 ? '' : 's'); sel.appendChild(o); });
+      const input = document.createElement('input'); input.type = 'text'; input.maxLength = 300; input.placeholder = 'Write a short review (optional)';
+      const btn = document.createElement('button'); btn.type = 'submit'; btn.className = 'primary-btn'; btn.textContent = 'Post review';
+      form.append(sel, input, btn);
+      form.addEventListener('submit', async ev => {
+        ev.preventDefault(); btn.disabled = true;
+        const { error } = await db.from('marketplace_reviews').upsert({ listing_id: String(listing.id), seller_id: listing.seller_id, reviewer_id: currentUser.id, reviewer_name: displayNameFor(currentUser.id), rating: Number(sel.value), body: input.value.trim() }, { onConflict: 'listing_id,reviewer_id' });
+        if (error) { showAuthMessage('Review could not be posted. Please try again.', true); btn.disabled = false; return; }
+        await loadMarketReviews(); openMarketDetail(listing);
+      });
+      box.appendChild(form);
+    } else if (VETCARE_FEATURES.marketReviews && !currentUser) {
+      const p = document.createElement('p'); p.className = 'muted'; p.textContent = 'Log in to write a review.'; box.appendChild(p);
+    }
+    detail.appendChild(box);
+  }
   if (!listing.mine && listing.source === 'supabase') {
     const report = document.createElement('a');
     report.className = 'vc-detail-report';
@@ -3331,6 +3409,8 @@ function initMarketplace() {
     closeMarketDetail();
     renderMarketplace();
   });
+  document.getElementById('marketSort')?.addEventListener('change', e => { marketSortMode = e.target.value || 'new'; renderMarketplace(); });
+  document.getElementById('marketPrice')?.addEventListener('change', e => { marketPriceRange = e.target.value || 'all'; renderMarketplace(); });
   document.getElementById('marketListingForm')?.addEventListener('submit', submitMarketListing);
   document.getElementById('marketSigninBtn')?.addEventListener('click', openVetCareLogin);
   // Escape closes the detail view (same key that closes the login dialog).
