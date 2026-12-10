@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'vetcare-world-v36-24';
+const CACHE_NAME = 'vetcare-world-v36-25';
 const APP_FILES = [
   './',
   './index.html',
