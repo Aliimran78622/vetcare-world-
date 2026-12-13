@@ -171,10 +171,10 @@
     var root = vcAssistantEl('div', 'vc-assistant-root');
     root.id = 'vc-assistant-root';
 
-    var btn = vcAssistantEl('button', 'vc-assistant-button', 'Ask VetCare');
+    var btn = vcAssistantEl('button', 'vc-assistant-button', '🔍 Find a Guide');
     btn.id = 'vc-assistant-button';
     btn.type = 'button';
-    btn.setAttribute('aria-label', 'Ask VetCare — find a guide on this website');
+    btn.setAttribute('aria-label', 'Find a guide on this website');
     btn.setAttribute('aria-expanded', 'false');
     btn.setAttribute('aria-controls', 'vc-assistant-panel');
 

@@ -14,7 +14,7 @@
 
 .vc-assistant-button {
   position: fixed;
-  right: 16px;
+  left: 16px;
   bottom: 16px;
   z-index: 9999;
   background: #176b45;
@@ -38,7 +38,7 @@
 
 .vc-assistant-panel {
   position: fixed;
-  right: 16px;
+  left: 16px;
   bottom: 80px;
   z-index: 9999;
   width: 360px;
@@ -271,14 +271,16 @@
   .vc-assistant-panel {
     right: 12px;
     left: 12px;
-    bottom: 76px;
+    bottom: 140px;
     width: auto;
     max-width: none;
     max-height: 72vh;
   }
 
   .vc-assistant-button {
-    right: 12px;
-    bottom: 12px;
+    left: 12px;
+    bottom: 82px;
+    padding: 10px 14px;
+    font-size: 13px;
   }
 }
