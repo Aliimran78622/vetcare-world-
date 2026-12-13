@@ -13,6 +13,7 @@
 }
 
 .vc-assistant-button {
+  display: none; /* hidden 13 Dec 2026: opened from side menu "Find a Guide" */
   position: fixed;
   left: 16px;
   bottom: 16px;
@@ -271,7 +272,7 @@
   .vc-assistant-panel {
     right: 12px;
     left: 12px;
-    bottom: 140px;
+    bottom: 82px;
     width: auto;
     max-width: none;
     max-height: 72vh;
