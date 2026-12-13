@@ -28,7 +28,7 @@
 
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=36.11">
+  <link rel="stylesheet" href="./style.css?v=36.12">
   <link rel="stylesheet" href="./assistant.css">
   <link rel="preload" as="image" href="./home5-hero.jpg" media="(min-width: 701px)" fetchpriority="high">
   <link rel="preload" as="image" href="./home5-hero-mobile.jpg" media="(max-width: 700px)" fetchpriority="high">
@@ -1361,7 +1361,7 @@
         <input type="file" id="askVetPhoto" accept="image/jpeg,image/png,image/webp,image/gif">
         <small class="muted">Optional: add a photo of the animal (JPG/PNG, max 5 MB)</small>
       </div>
-      <div class="compose-row"><span class="muted">🔒 Members only — please log in to ask</span><button id="askVetBtn" class="primary" type="button">Ask the Vet</button></div>
+      <div class="compose-row"><span class="muted" id="askVetAuthNote">🔒 Members only — please log in to ask</span><button id="askVetBtn" class="primary" type="button">Ask the Vet</button></div>
     </div>
     <p><small data-en="Answers are general guidance only and do not replace an in-person examination. For emergencies always call your local veterinarian." data-ur="جوابات صرف عام رہنمائی ہیں اور ذاتی معائنے کا متبادل نہیں ہیں۔ ایمرجنسی میں ہمیشہ اپنے مقامی ویٹرنری ڈاکٹر کو کال کریں۔">Answers are general guidance only and do not replace an in-person examination. For emergencies always call your local veterinarian.</small></p>
     <p>💬 <span data-en="Need a detailed one-to-one consultation? " data-ur="تفصیلی ذاتی مشاورت چاہیے؟ ">Need a detailed one-to-one consultation? </span><a href="./online-consultation.html"><span data-en="Book an Online Consultation (Rs 500 / $2)" data-ur="آن لائن مشاورت بک کریں (500 روپے / $2)">Book an Online Consultation (Rs 500 / $2)</span></a></p>
@@ -1465,7 +1465,7 @@
 </nav>
 
 <!-- APPLICATION JAVASCRIPT -->
-<script src="./app.js?v=35.17"></script>
+<script src="./app.js?v=35.18"></script>
 <script>
 // Site-wide search: live results from disease pages + library files.
 // Typing shows instant matches; Enter opens the only match directly,

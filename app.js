@@ -2742,8 +2742,17 @@ async function loadAskVetQuestions() {
 
 askVetBtn?.addEventListener('click', async event => {
   event.preventDefault();
-  if (!currentUser) { showAuthMessage('سوال پوچھنے کے لیے پہلے لاگ اِن کریں۔', true); openVetCareLogin(); return; }
   if (!db) return;
+  if (!currentUser) {
+    // Session restore runs after feature detection at startup, so on a
+    // slow connection currentUser can still be null for a signed-in
+    // member. Re-check the stored session before asking them to log in.
+    try {
+      const { data } = await db.auth.getSession();
+      if (data?.session?.user) updateAuthDisplay(data.session.user);
+    } catch (e) { /* fall through to the login prompt below */ }
+  }
+  if (!currentUser) { showAuthMessage('سوال پوچھنے کے لیے پہلے لاگ اِن کریں۔', true); openVetCareLogin(); return; }
   const question = askVetText?.value.trim();
   if (!question) { showAuthMessage('Please write your question first.', true); return; }
   // Phase 3: optional photo (only when the Phase 3 database update has
@@ -4781,6 +4790,15 @@ function updateAuthDisplay(user) {
   if (emailInput) emailInput.disabled = loggedIn;
   if (passwordInput) passwordInput.disabled = loggedIn;
   document.body.classList.toggle('logged-in', loggedIn);
+
+  // Ask the Vet note follows the real auth state (was static HTML that
+  // told signed-in members to log in — user screenshot 13 Dec 2026).
+  const askVetNote = document.getElementById('askVetAuthNote');
+  if (askVetNote) {
+    askVetNote.textContent = loggedIn
+      ? '✅ You are signed in — write your question and tap Ask the Vet.'
+      : '🔒 Members only — please log in to ask';
+  }
 
   if (!loggedIn) {
     isVetCareAdmin = false;
