@@ -4243,18 +4243,3 @@ body.vc-home-v2 .vc-group-card .vc-member-count{display:block;margin-top:8px;col
   body.vc-home-v2 .vc-mobile-search-btn{width:34px;height:34px}
   .header-actions .menu-btn{height:34px;min-width:34px;padding:0 8px;font-size:18px}
 }
-
-/* Floating Ask the Vet + small Earn pill, bottom-right (13 Dec 2026).
-   The ONLY Ask the Vet placement on the site; opens the askvet page
-   via the standard data-target navigation. Sits above the mobile
-   bottom nav so Home/Learn/Market stay fully visible. */
-.vc-float-actions{position:fixed;right:16px;bottom:16px;z-index:9998;display:flex;align-items:center;gap:8px}
-.vc-float-ask{border:0;border-radius:999px;background:linear-gradient(135deg,#079a3f,#05652d);color:#fff;font-family:inherit;font-size:15px;font-weight:850;padding:13px 20px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)}
-.vc-float-ask:hover,.vc-float-ask:focus{filter:brightness(1.08);outline:2px solid #fff;outline-offset:2px}
-.vc-float-earn{border:0;border-radius:999px;background:#ffd84d;color:#173d26;font-family:inherit;font-size:12.5px;font-weight:850;padding:9px 13px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.2)}
-.vc-float-earn:hover,.vc-float-earn:focus{filter:brightness(1.05);outline:2px solid #fff;outline-offset:2px}
-@media(max-width:900px){
-  .vc-float-actions{right:10px;bottom:76px;gap:6px}
-  .vc-float-ask{font-size:13px;padding:10px 14px}
-  .vc-float-earn{font-size:11.5px;padding:8px 10px}
-}
