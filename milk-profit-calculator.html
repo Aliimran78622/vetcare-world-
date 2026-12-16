@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Milk Profit Calculator — Income, Cost & Profit per Litre | VetCare World</title>
+  <meta name="description" content="Free milk profit calculator: enter litres per day, milk price, feed and other daily costs to estimate milk income, profit and profit per litre. English + Urdu, PKR or $.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://aliimran78622.github.io/vetcare-world-/milk-profit-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Milk Profit Calculator — Income, Cost & Profit per Litre | VetCare World">
+  <meta property="og:description" content="Free milk profit calculator: enter litres per day, milk price, feed and other daily costs to estimate milk income, profit and profit per litre. English + Urdu, PKR or $.">
+  <meta property="og:url" content="https://aliimran78622.github.io/vetcare-world-/milk-profit-calculator.html">
+  <meta name="theme-color" content="#176b49">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How is profit per litre calculated?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Total profit for the period is divided by total litres produced in that period. It shows what you keep from each litre after the feed and other daily costs you entered."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I include labour, medicine and electricity?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, if you want a realistic figure — put them in 'Other cost per day'. If you leave it at 0, the result is profit over feed cost only, which looks better than your true profit."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What if the result shows a loss?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It means milk income does not cover the costs you entered. Check your milk price, feed price per kg and kg fed per animal, and read our feeding guides — small changes in ration cost or milk yield can turn the figure around. For animal health problems, consult a veterinarian."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "دودھ کا منافع کیسے معلوم کروں؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "روزانہ دودھ، فی لیٹر قیمت، روزانہ خوراک کا خرچ اور دیگر خرچ درج کریں۔ کیلکولیٹر آمدنی، منافع اور فی لیٹر منافع بتا دے گا۔"
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    :root{color-scheme:light;--green:#176b49;--deep:#104c35;--pale:#eef8f1;--ink:#20352b}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f5f8f5;line-height:1.65}
+    header{background:var(--deep);color:#fff;padding:22px 18px}
+    .wrap{width:min(920px,100% - 32px);margin:auto}
+    .brand{font-weight:800;letter-spacing:.5px;font-size:1.2rem}
+    .tag{font-size:.82rem;opacity:.9}
+    main{padding:24px 0 42px}
+    .hero{background:linear-gradient(135deg,#e6f5e9,#fff);border:1px solid #d4e7d9;border-radius:20px;padding:26px 22px}
+    .eyebrow{color:var(--green);font-weight:700;text-transform:uppercase;font-size:.78rem;letter-spacing:1px}
+    h1{line-height:1.15;color:var(--deep);font-size:clamp(1.9rem,6vw,2.8rem);margin:8px 0 12px}
+    h2{color:var(--deep);line-height:1.25;margin-top:28px}
+    .lead{font-size:1.08rem;max-width:720px}
+    .panel{background:#fff;border:1px solid #e0e9e2;border-radius:16px;padding:18px 20px;margin-top:18px}
+    .note{border-left:4px solid #e2a72e;background:#fff8e8;padding:13px 16px;border-radius:8px}
+    footer{padding:22px 16px;background:#eaf2ec;text-align:center;color:#496255;font-size:.9rem}
+    a{overflow-wrap:anywhere;color:#1b7a3d}
+    .crumb{font-size:14px;margin:4px 0 16px}
+    .urdu{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif;line-height:2}
+    label{display:block;font-weight:700;color:var(--deep);margin:18px 0 6px;font-size:1.02rem}
+    label .u{display:block;font-weight:400;color:#496255;font-size:.95rem}
+    input,select{width:100%;font-size:1.25rem;padding:14px;border:2px solid #a9cdb6;border-radius:12px;background:#fff;color:var(--ink)}
+    input:focus,select:focus{outline:3px solid #bfe3cd;border-color:var(--green)}
+    .calc-btn{width:100%;margin-top:24px;padding:16px;font-size:1.2rem;font-weight:800;border:0;border-radius:14px;background:var(--green);color:#fff;cursor:pointer}
+    .calc-btn:active{background:var(--deep)}
+    .err{display:none;margin-top:16px;border-left:5px solid #c0392b;background:#fdf0ee;padding:12px 16px;border-radius:8px}
+    .result{display:none;margin-top:20px;background:var(--pale);border:2px solid var(--green);border-radius:16px;padding:18px 20px}
+    .result .big{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800;color:var(--deep);line-height:1.3}
+    .result table{width:100%;border-collapse:collapse;margin-top:10px}
+    .result td{padding:8px 4px;border-top:1px solid #d4e7d9;font-size:1.02rem}
+    .result td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+    .formula{background:#f2f8f2;border:1px dashed #a9cdb6;border-radius:10px;padding:12px 16px;font-size:1rem}
+    .urdu-summary{background:#f2f8f2;border:2px solid #176b45;border-radius:14px;padding:18px 20px;margin:22px 0;color:#21332a;text-align:right}
+    .urdu-summary h2{color:#176b45;font-size:22px;margin:0 0 6px}
+    .urdu-summary p{margin:0;font-size:16px}
+    details{margin:10px 0}summary{font-weight:700;color:var(--deep);cursor:pointer;padding:6px 0}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">VETCARE WORLD</div>
+    <div class="tag">GROW KNOWLEDGE. GROW TOGETHER.</div>
+  </div>
+</header>
+<main class="wrap">
+  <nav class="crumb"><a href="./">Home</a> › <a href="knowledge.html">Knowledge Centre</a> › Milk Profit Calculator</nav>
+  <article>
+    <section class="hero">
+      <div class="eyebrow">Free Farm Calculator</div>
+      <h1>Milk Profit Calculator</h1>
+      <p class="lead">Is your milk paying for its feed? Enter daily milk, price per litre, feed cost and other daily costs — get <strong>income, profit and profit per litre</strong> for your chosen number of days.</p>
+      <p class="note">This calculator works fully in your browser — no data is sent anywhere, and it works offline after the page loads. Results are <strong>estimates</strong> based on the numbers you enter.
+      <span class="urdu" dir="rtl" lang="ur" style="display:block;text-align:right">یہ کیلکولیٹر آپ کے موبائل میں ہی چلتا ہے، کوئی معلومات کہیں نہیں بھیجی جاتیں۔ نتیجہ آپ کے درج کردہ اعداد پر مبنی اندازہ ہے۔</span></p>
+    </section>
+
+    <section class="panel" aria-label="Calculator">
+      <h2 style="margin-top:4px">Enter your numbers <span class="urdu" dir="rtl" lang="ur" style="font-size:1rem;color:#496255">اپنے اعداد درج کریں</span></h2>
+
+      <label for="currency">Currency <span class="u urdu" dir="rtl" lang="ur">کرنسی منتخب کریں</span></label>
+      <select id="currency" onchange="toggleOther()">
+        <option value="PKR" selected>PKR — Pakistani Rupee (Rs)</option>
+        <option value="USD">$ — US Dollar</option>
+        <option value="other">Other / اپنی کرنسی لکھیں</option>
+      </select>
+      <div id="otherWrap" style="display:none">
+        <label for="currencyOther">Your currency name / symbol <span class="u urdu" dir="rtl" lang="ur">اپنی کرنسی کا نام یا نشان</span></label>
+        <input id="currencyOther" type="text" maxlength="12" placeholder="e.g. AED, €, ₹">
+      </div>
+
+      <label for="litres">Milk per day (litres, all animals together) <span class="u urdu" dir="rtl" lang="ur">روزانہ دودھ (لیٹر، تمام جانوروں کا ملا کر)</span></label>
+      <input id="litres" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 40">
+      <label for="pricePerLitre">Milk price per litre <span class="u urdu" dir="rtl" lang="ur">فی لیٹر دودھ کی قیمت</span></label>
+      <input id="pricePerLitre" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 220">
+      <label for="feedCostDay">Feed cost per day (all animals) <span class="u urdu" dir="rtl" lang="ur">روزانہ خوراک کا خرچ (تمام جانور)</span></label>
+      <input id="feedCostDay" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 4500">
+      <label for="otherCostDay">Other cost per day — labour, medicine, etc. (0 if none) <span class="u urdu" dir="rtl" lang="ur">دیگر روزانہ خرچ — مزدوری، دوائی وغیرہ (نہ ہو تو 0)</span></label>
+      <input id="otherCostDay" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 500">
+      <label for="days">Number of days <span class="u urdu" dir="rtl" lang="ur">دنوں کی تعداد</span></label>
+      <input id="days" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 30">
+      <button class="calc-btn" type="button" onclick="calculate()">Calculate Milk Profit<br><span class="urdu" dir="rtl" lang="ur" style="font-size:1rem;font-weight:400">دودھ کا منافع معلوم کریں</span></button>
+      <div class="err" id="err" role="alert"></div>
+      <div class="result" id="result" aria-live="polite"></div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:4px">Formula used (open calculation)</h2>
+      <div class="formula"><strong>Income</strong> = litres per day × price per litre × days<br><strong>Profit</strong> = income − (feed cost per day + other cost per day) × days<br><strong>Profit per litre</strong> = profit ÷ (litres per day × days)</div>
+      <p>Nothing is hidden: the result is simple arithmetic on your own numbers. Real farm results also depend on feed quality, animal health, season and market prices, so always compare with your own records.</p>
+    </section>
+
+    <section class="urdu-summary urdu" dir="rtl" lang="ur">
+      <h2>اردو خلاصہ — کسانوں کے لیے آسان الفاظ میں</h2>
+      <p>روزانہ دودھ (لیٹر)، فی لیٹر قیمت، روزانہ خوراک کا خرچ اور دیگر خرچ درج کریں۔ مثال: 40 لیٹر × 220 روپے = 8,800 روپے روزانہ آمدنی؛ خوراک 4,500 اور دیگر خرچ 500 ہو تو روزانہ منافع 3,800 روپے، یعنی فی لیٹر 95 روپے۔ یہ اندازہ ہے، اصل منافع قیمتوں اور جانور کی صحت پر منحصر ہے۔</p>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:4px">Frequently asked questions</h2>
+      <details><summary>How is profit per litre calculated?</summary><p>Total profit for the period is divided by total litres produced in that period. It shows what you keep from each litre after the feed and other daily costs you entered.</p></details>
+      <details><summary>Should I include labour, medicine and electricity?</summary><p>Yes, if you want a realistic figure — put them in 'Other cost per day'. If you leave it at 0, the result is profit over feed cost only, which looks better than your true profit.</p></details>
+      <details><summary>What if the result shows a loss?</summary><p>It means milk income does not cover the costs you entered. Check your milk price, feed price per kg and kg fed per animal, and read our feeding guides — small changes in ration cost or milk yield can turn the figure around. For animal health problems, consult a veterinarian.</p></details>
+      <details><summary>دودھ کا منافع کیسے معلوم کروں؟</summary><p>روزانہ دودھ، فی لیٹر قیمت، روزانہ خوراک کا خرچ اور دیگر خرچ درج کریں۔ کیلکولیٹر آمدنی، منافع اور فی لیٹر منافع بتا دے گا۔</p></details>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:4px">Related VetCare World guides</h2>
+      <p><a href="increase-milk-production-cows.html">How to Increase Milk Production in Cows</a> · <a href="dairy-cattle-feeding.html">Dairy Cattle Feeding</a> · <a href="guide-commercial-dairy-wanda.html">Commercial Dairy Wanda Guide</a> · <a href="feed-cost-calculator.html">Feed Cost Calculator</a> · <a href="weight-gain-calculator.html">Weight Gain Calculator</a></p>
+    </section>
+
+    <div style="background:#eef6ef;border-left:5px solid #176b45;border-radius:10px;padding:14px 16px;margin:18px 0"><p style="margin:0 0 6px">✍️ Written by <strong>Dr. Shahid Bilal Depal, DVM</strong> (PVMC RVMP #15068)</p><p style="margin:0;font-size:14px;color:#4a5a4f">This calculator is for educational purposes and gives an estimate only. Consult a registered veterinarian for animal health, feeding and treatment decisions.</p></div>
+  </article>
+</main>
+<footer>
+  <strong>VetCare World</strong><br>
+  Grow Knowledge. Grow Together. · <a href="https://aliimran78622.github.io/vetcare-world-/">Home</a>
+</footer>
+<script>
+function cur(){var s=document.getElementById('currency').value;
+  if(s==='other'){var t=document.getElementById('currencyOther').value.trim();return t?t+' ':' ';}
+  return s==='USD'?'$ ':'Rs ';}
+function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});}
+function money(n){return cur()+fmt(n);}
+function toggleOther(){document.getElementById('otherWrap').style.display=
+  document.getElementById('currency').value==='other'?'block':'none';}
+function showErr(msg){var e=document.getElementById('err');e.innerHTML=msg;e.style.display='block';
+  document.getElementById('result').style.display='none';e.scrollIntoView({behavior:'smooth',block:'center'});}
+function val(id){var v=document.getElementById(id).value.trim();return v===''?NaN:parseFloat(v);}
+function check(fields){ // fields: [id, englishName, urduName, minExclusiveOrNull, allowZero]
+  for(var i=0;i<fields.length;i++){var f=fields[i],v=val(f[0]);
+    if(isNaN(v))return 'Please enter: <strong>'+f[1]+'</strong>.<br><span class="urdu" dir="rtl" lang="ur">براہ کرم یہ خانہ بھریں: '+f[2]+'</span>';
+    if(v<0)return '<strong>'+f[1]+'</strong> cannot be negative.<br><span class="urdu" dir="rtl" lang="ur">'+f[2]+' منفی نہیں ہو سکتا۔</span>';
+    if(!f[4]&&v===0)return '<strong>'+f[1]+'</strong> must be more than zero.<br><span class="urdu" dir="rtl" lang="ur">'+f[2]+' صفر سے زیادہ ہونا چاہیے۔</span>';
+  }return null;}
+function showResult(html){var r=document.getElementById('result');r.innerHTML=html;r.style.display='block';
+  document.getElementById('err').style.display='none';r.scrollIntoView({behavior:'smooth',block:'center'});}
+
+
+function calculate(){
+  var bad=check([['litres','Milk per day (litres)','روزانہ دودھ',0,false],
+                 ['pricePerLitre','Milk price per litre','فی لیٹر قیمت',0,true],
+                 ['feedCostDay','Feed cost per day','روزانہ خوراک کا خرچ',0,true],
+                 ['otherCostDay','Other cost per day','دیگر روزانہ خرچ',0,true],
+                 ['days','Number of days','دنوں کی تعداد',0,false]]);
+  if(bad)return showErr(bad);
+  var litres=val('litres'),price=val('pricePerLitre'),feed=val('feedCostDay'),
+      other=val('otherCostDay'),days=val('days');
+  var incomeDay=litres*price, costDay=feed+other, profitDay=incomeDay-costDay;
+  var income=incomeDay*days, profit=profitDay*days, totalLitres=litres*days;
+  var perLitre=profit/totalLitres;
+  var word=profit>=0?'Estimated profit':'Estimated loss';
+  var urduWord=profit>=0?'اندازاً منافع':'اندازاً نقصان';
+  showResult('<div>'+word+' for '+fmt(days)+' days <span class="urdu" dir="rtl" lang="ur">'+urduWord+'</span></div>'
+    +'<div class="big">'+money(profit)+'</div>'
+    +'<table>'
+    +'<tr><td>Milk income ('+fmt(totalLitres)+' litres)</td><td>'+money(income)+'</td></tr>'
+    +'<tr><td>Total cost (feed + other)</td><td>'+money(costDay*days)+'</td></tr>'
+    +'<tr><td>Profit per day</td><td>'+money(profitDay)+'</td></tr>'
+    +'<tr><td>Profit per litre</td><td>'+money(perLitre)+'</td></tr>'
+    +'</table>'
+    +'<p class="urdu" dir="rtl" lang="ur" style="text-align:right;margin:12px 0 0">'+fmt(days)+' دن میں دودھ کی آمدنی '+money(income)+' اور '+urduWord+' '+money(profit)+' ہے، یعنی فی لیٹر '+money(perLitre)+'۔</p>');
+}
+</script>
+</body>
+</html>

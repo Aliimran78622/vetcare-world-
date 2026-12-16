@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Feed Cost Calculator for Cattle & Buffalo — Daily & Total | VetCare World</title>
+  <meta name="description" content="Free feed cost calculator: enter animals, kg feed per animal per day, price per kg and days to estimate total feed cost and cost per animal per day. English + Urdu, PKR or $.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://aliimran78622.github.io/vetcare-world-/feed-cost-calculator.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Feed Cost Calculator for Cattle & Buffalo — Daily & Total | VetCare World">
+  <meta property="og:description" content="Free feed cost calculator: enter animals, kg feed per animal per day, price per kg and days to estimate total feed cost and cost per animal per day. English + Urdu, PKR or $.">
+  <meta property="og:url" content="https://aliimran78622.github.io/vetcare-world-/feed-cost-calculator.html">
+  <meta name="theme-color" content="#176b49">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I calculate feed cost per animal per day?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Multiply the kg of feed one animal eats in a day by the price of one kg. For example, 5 kg at Rs 90 per kg = Rs 450 per animal per day. This calculator does that arithmetic for you and also gives the herd total for your chosen number of days."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What feed should I include — wanda, silage, green fodder?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Include whatever you are costing. You can run the calculator once for wanda (concentrate), once for silage and once for green fodder, then add the totals. Use the price you actually pay per kg, including delivery if you pay it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is the result exact?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No — it is an estimate from your numbers. Wastage, refused feed, price changes and differences between animals will change the real cost. Weigh feed for a few days to get a realistic kg per animal figure."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "کیا یہ کیلکولیٹر مفت ہے؟",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "جی ہاں، یہ بالکل مفت ہے اور آپ کے موبائل میں ہی چلتا ہے۔ آپ کی درج کردہ معلومات کہیں نہیں بھیجی جاتیں۔"
+      }
+    }
+  ]
+}
+  </script>
+  <style>
+    :root{color-scheme:light;--green:#176b49;--deep:#104c35;--pale:#eef8f1;--ink:#20352b}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#f5f8f5;line-height:1.65}
+    header{background:var(--deep);color:#fff;padding:22px 18px}
+    .wrap{width:min(920px,100% - 32px);margin:auto}
+    .brand{font-weight:800;letter-spacing:.5px;font-size:1.2rem}
+    .tag{font-size:.82rem;opacity:.9}
+    main{padding:24px 0 42px}
+    .hero{background:linear-gradient(135deg,#e6f5e9,#fff);border:1px solid #d4e7d9;border-radius:20px;padding:26px 22px}
+    .eyebrow{color:var(--green);font-weight:700;text-transform:uppercase;font-size:.78rem;letter-spacing:1px}
+    h1{line-height:1.15;color:var(--deep);font-size:clamp(1.9rem,6vw,2.8rem);margin:8px 0 12px}
+    h2{color:var(--deep);line-height:1.25;margin-top:28px}
+    .lead{font-size:1.08rem;max-width:720px}
+    .panel{background:#fff;border:1px solid #e0e9e2;border-radius:16px;padding:18px 20px;margin-top:18px}
+    .note{border-left:4px solid #e2a72e;background:#fff8e8;padding:13px 16px;border-radius:8px}
+    footer{padding:22px 16px;background:#eaf2ec;text-align:center;color:#496255;font-size:.9rem}
+    a{overflow-wrap:anywhere;color:#1b7a3d}
+    .crumb{font-size:14px;margin:4px 0 16px}
+    .urdu{font-family:'Noto Nastaliq Urdu','Noto Naskh Arabic','Segoe UI',Tahoma,sans-serif;line-height:2}
+    label{display:block;font-weight:700;color:var(--deep);margin:18px 0 6px;font-size:1.02rem}
+    label .u{display:block;font-weight:400;color:#496255;font-size:.95rem}
+    input,select{width:100%;font-size:1.25rem;padding:14px;border:2px solid #a9cdb6;border-radius:12px;background:#fff;color:var(--ink)}
+    input:focus,select:focus{outline:3px solid #bfe3cd;border-color:var(--green)}
+    .calc-btn{width:100%;margin-top:24px;padding:16px;font-size:1.2rem;font-weight:800;border:0;border-radius:14px;background:var(--green);color:#fff;cursor:pointer}
+    .calc-btn:active{background:var(--deep)}
+    .err{display:none;margin-top:16px;border-left:5px solid #c0392b;background:#fdf0ee;padding:12px 16px;border-radius:8px}
+    .result{display:none;margin-top:20px;background:var(--pale);border:2px solid var(--green);border-radius:16px;padding:18px 20px}
+    .result .big{font-size:clamp(1.5rem,5vw,2.1rem);font-weight:800;color:var(--deep);line-height:1.3}
+    .result table{width:100%;border-collapse:collapse;margin-top:10px}
+    .result td{padding:8px 4px;border-top:1px solid #d4e7d9;font-size:1.02rem}
+    .result td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+    .formula{background:#f2f8f2;border:1px dashed #a9cdb6;border-radius:10px;padding:12px 16px;font-size:1rem}
+    .urdu-summary{background:#f2f8f2;border:2px solid #176b45;border-radius:14px;padding:18px 20px;margin:22px 0;color:#21332a;text-align:right}
+    .urdu-summary h2{color:#176b45;font-size:22px;margin:0 0 6px}
+    .urdu-summary p{margin:0;font-size:16px}
+    details{margin:10px 0}summary{font-weight:700;color:var(--deep);cursor:pointer;padding:6px 0}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">VETCARE WORLD</div>
+    <div class="tag">GROW KNOWLEDGE. GROW TOGETHER.</div>
+  </div>
+</header>
+<main class="wrap">
+  <nav class="crumb"><a href="./">Home</a> › <a href="knowledge.html">Knowledge Centre</a> › Feed Cost Calculator</nav>
+  <article>
+    <section class="hero">
+      <div class="eyebrow">Free Farm Calculator</div>
+      <h1>Feed Cost Calculator</h1>
+      <p class="lead">How much will feeding your animals cost? Enter the number of animals, feed per animal per day, price per kg and number of days — get the <strong>total feed cost</strong> and the <strong>cost per animal per day</strong> instantly.</p>
+      <p class="note">This calculator works fully in your browser — no data is sent anywhere, and it works offline after the page loads. Results are <strong>estimates</strong> based on the numbers you enter.
+      <span class="urdu" dir="rtl" lang="ur" style="display:block;text-align:right">یہ کیلکولیٹر آپ کے موبائل میں ہی چلتا ہے، کوئی معلومات کہیں نہیں بھیجی جاتیں۔ نتیجہ آپ کے درج کردہ اعداد پر مبنی اندازہ ہے۔</span></p>
+    </section>
+
+    <section class="panel" aria-label="Calculator">
+      <h2 style="margin-top:4px">Enter your numbers <span class="urdu" dir="rtl" lang="ur" style="font-size:1rem;color:#496255">اپنے اعداد درج کریں</span></h2>
+
+      <label for="currency">Currency <span class="u urdu" dir="rtl" lang="ur">کرنسی منتخب کریں</span></label>
+      <select id="currency" onchange="toggleOther()">
+        <option value="PKR" selected>PKR — Pakistani Rupee (Rs)</option>
+        <option value="USD">$ — US Dollar</option>
+        <option value="other">Other / اپنی کرنسی لکھیں</option>
+      </select>
+      <div id="otherWrap" style="display:none">
+        <label for="currencyOther">Your currency name / symbol <span class="u urdu" dir="rtl" lang="ur">اپنی کرنسی کا نام یا نشان</span></label>
+        <input id="currencyOther" type="text" maxlength="12" placeholder="e.g. AED, €, ₹">
+      </div>
+
+      <label for="animals">Number of animals <span class="u urdu" dir="rtl" lang="ur">جانوروں کی تعداد</span></label>
+      <input id="animals" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 10">
+      <label for="kgPerDay">Feed per animal per day (kg) <span class="u urdu" dir="rtl" lang="ur">فی جانور روزانہ خوراک (کلو)</span></label>
+      <input id="kgPerDay" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 5">
+      <label for="pricePerKg">Feed price per kg <span class="u urdu" dir="rtl" lang="ur">فی کلو خوراک کی قیمت</span></label>
+      <input id="pricePerKg" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 90">
+      <label for="days">Number of days <span class="u urdu" dir="rtl" lang="ur">دنوں کی تعداد</span></label>
+      <input id="days" type="number" inputmode="decimal" min="0" step="1" placeholder="e.g. 30">
+      <button class="calc-btn" type="button" onclick="calculate()">Calculate Feed Cost<br><span class="urdu" dir="rtl" lang="ur" style="font-size:1rem;font-weight:400">خوراک کا خرچ معلوم کریں</span></button>
+      <div class="err" id="err" role="alert"></div>
+      <div class="result" id="result" aria-live="polite"></div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:4px">Formula used (open calculation)</h2>
+      <div class="formula"><strong>Total cost</strong> = animals × kg per animal per day × price per kg × days<br><strong>Cost per animal per day</strong> = kg per day × price per kg</div>
+      <p>Nothing is hidden: the result is simple arithmetic on your own numbers. Real farm results also depend on feed quality, animal health, season and market prices, so always compare with your own records.</p>
+    </section>
+
+    <section class="urdu-summary urdu" dir="rtl" lang="ur">
+      <h2>اردو خلاصہ — کسانوں کے لیے آسان الفاظ میں</h2>
+      <p>اپنے جانوروں کی تعداد، فی جانور روزانہ خوراک (کلو)، فی کلو قیمت اور دن درج کریں۔ کیلکولیٹر آپ کو کل خرچ اور فی جانور روزانہ خرچ بتا دے گا۔ مثال: 10 جانور × 5 کلو × 90 روپے × 30 دن = 1,35,000 روپے۔ یہ صرف اندازہ ہے، اصل خرچ خوراک کے معیار اور قیمت پر منحصر ہے۔</p>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:4px">Frequently asked questions</h2>
+      <details><summary>How do I calculate feed cost per animal per day?</summary><p>Multiply the kg of feed one animal eats in a day by the price of one kg. For example, 5 kg at Rs 90 per kg = Rs 450 per animal per day. This calculator does that arithmetic for you and also gives the herd total for your chosen number of days.</p></details>
+      <details><summary>What feed should I include — wanda, silage, green fodder?</summary><p>Include whatever you are costing. You can run the calculator once for wanda (concentrate), once for silage and once for green fodder, then add the totals. Use the price you actually pay per kg, including delivery if you pay it.</p></details>
+      <details><summary>Is the result exact?</summary><p>No — it is an estimate from your numbers. Wastage, refused feed, price changes and differences between animals will change the real cost. Weigh feed for a few days to get a realistic kg per animal figure.</p></details>
+      <details><summary>کیا یہ کیلکولیٹر مفت ہے؟</summary><p>جی ہاں، یہ بالکل مفت ہے اور آپ کے موبائل میں ہی چلتا ہے۔ آپ کی درج کردہ معلومات کہیں نہیں بھیجی جاتیں۔</p></details>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:4px">Related VetCare World guides</h2>
+      <p><a href="guide-wanda-formulation.html">Wanda Formulation Guide</a> · <a href="dairy-cattle-feeding.html">Dairy Cattle Feeding</a> · <a href="guide-silage-making-feeding-cattle.html">Silage Making &amp; Feeding Guide</a> · <a href="milk-profit-calculator.html">Milk Profit Calculator</a> · <a href="weight-gain-calculator.html">Weight Gain Calculator</a></p>
+    </section>
+
+    <div style="background:#eef6ef;border-left:5px solid #176b45;border-radius:10px;padding:14px 16px;margin:18px 0"><p style="margin:0 0 6px">✍️ Written by <strong>Dr. Shahid Bilal Depal, DVM</strong> (PVMC RVMP #15068)</p><p style="margin:0;font-size:14px;color:#4a5a4f">This calculator is for educational purposes and gives an estimate only. Consult a registered veterinarian for animal health, feeding and treatment decisions.</p></div>
+  </article>
+</main>
+<footer>
+  <strong>VetCare World</strong><br>
+  Grow Knowledge. Grow Together. · <a href="https://aliimran78622.github.io/vetcare-world-/">Home</a>
+</footer>
+<script>
+function cur(){var s=document.getElementById('currency').value;
+  if(s==='other'){var t=document.getElementById('currencyOther').value.trim();return t?t+' ':' ';}
+  return s==='USD'?'$ ':'Rs ';}
+function fmt(n){return n.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:2});}
+function money(n){return cur()+fmt(n);}
+function toggleOther(){document.getElementById('otherWrap').style.display=
+  document.getElementById('currency').value==='other'?'block':'none';}
+function showErr(msg){var e=document.getElementById('err');e.innerHTML=msg;e.style.display='block';
+  document.getElementById('result').style.display='none';e.scrollIntoView({behavior:'smooth',block:'center'});}
+function val(id){var v=document.getElementById(id).value.trim();return v===''?NaN:parseFloat(v);}
+function check(fields){ // fields: [id, englishName, urduName, minExclusiveOrNull, allowZero]
+  for(var i=0;i<fields.length;i++){var f=fields[i],v=val(f[0]);
+    if(isNaN(v))return 'Please enter: <strong>'+f[1]+'</strong>.<br><span class="urdu" dir="rtl" lang="ur">براہ کرم یہ خانہ بھریں: '+f[2]+'</span>';
+    if(v<0)return '<strong>'+f[1]+'</strong> cannot be negative.<br><span class="urdu" dir="rtl" lang="ur">'+f[2]+' منفی نہیں ہو سکتا۔</span>';
+    if(!f[4]&&v===0)return '<strong>'+f[1]+'</strong> must be more than zero.<br><span class="urdu" dir="rtl" lang="ur">'+f[2]+' صفر سے زیادہ ہونا چاہیے۔</span>';
+  }return null;}
+function showResult(html){var r=document.getElementById('result');r.innerHTML=html;r.style.display='block';
+  document.getElementById('err').style.display='none';r.scrollIntoView({behavior:'smooth',block:'center'});}
+
+
+function calculate(){
+  var bad=check([['animals','Number of animals','جانوروں کی تعداد',0,false],
+                 ['kgPerDay','Feed per animal per day (kg)','فی جانور روزانہ خوراک',0,false],
+                 ['pricePerKg','Feed price per kg','فی کلو قیمت',0,false],
+                 ['days','Number of days','دنوں کی تعداد',0,false]]);
+  if(bad)return showErr(bad);
+  var animals=val('animals'),kg=val('kgPerDay'),price=val('pricePerKg'),days=val('days');
+  var perAnimalDay=kg*price, herdDay=perAnimalDay*animals, total=herdDay*days;
+  var totalKg=animals*kg*days;
+  showResult('<div>Estimated total feed cost <span class="urdu" dir="rtl" lang="ur">کل خوراک کا اندازاً خرچ</span></div>'
+    +'<div class="big">'+money(total)+'</div>'
+    +'<table>'
+    +'<tr><td>Cost per animal per day</td><td>'+money(perAnimalDay)+'</td></tr>'
+    +'<tr><td>Cost for all '+fmt(animals)+' animals per day</td><td>'+money(herdDay)+'</td></tr>'
+    +'<tr><td>Cost per animal for '+fmt(days)+' days</td><td>'+money(perAnimalDay*days)+'</td></tr>'
+    +'<tr><td>Total feed needed</td><td>'+fmt(totalKg)+' kg</td></tr>'
+    +'</table>'
+    +'<p class="urdu" dir="rtl" lang="ur" style="text-align:right;margin:12px 0 0">'+fmt(animals)+' جانوروں کی '+fmt(days)+' دن کی خوراک کا اندازاً خرچ '+money(total)+' ہے، یعنی فی جانور روزانہ '+money(perAnimalDay)+'۔</p>');
+}
+</script>
+</body>
+</html>
