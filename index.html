@@ -54,6 +54,25 @@
       border:0; border-radius:50%; background:#eee; color:#222;
       font-size:21px; cursor:pointer;
     }
+
+    /* Farm Calculators — prominent top-of-homepage cards (16 Dec 2026) */
+    .vc-calc-section{margin:18px auto 8px;padding:18px;border-radius:24px;background:linear-gradient(135deg,#fff7d6,#e8f7ee 55%,#e3f0ff);border:2px solid #f2c94c;box-shadow:0 12px 30px rgba(23,107,69,.16)}
+    .vc-calc-head{text-align:center;margin:0 0 14px}
+    .vc-calc-head h2{margin:0;font-size:clamp(26px,5vw,38px);line-height:1.15;color:#14532d}
+    .vc-calc-head p{margin:6px 0 0;font-size:16px;font-weight:700;color:#475569}
+    .vc-calc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .vc-calc-card{display:block;overflow:hidden;border-radius:20px;color:#fff;text-decoration:none;box-shadow:0 10px 24px rgba(0,0,0,.20);transition:transform .18s ease,box-shadow .18s ease}
+    .vc-calc-card:hover,.vc-calc-card:focus-visible{transform:translateY(-4px);box-shadow:0 16px 32px rgba(0,0,0,.26);outline:3px solid #facc15;outline-offset:2px}
+    .vc-calc-card img{display:block;width:100%;height:150px;object-fit:cover}
+    .vc-calc-body{display:block;padding:16px}
+    .vc-calc-body h3{margin:0 0 6px;font-size:22px;line-height:1.2;color:#fff}
+    .vc-calc-body span{display:block;font-size:15px;line-height:1.45}
+    .vc-calc-btn{display:inline-block!important;margin-top:13px;padding:10px 16px;border-radius:999px;background:#fff;color:#14532d;font-weight:900}
+    .vc-calc-feed{background:linear-gradient(135deg,#15803d,#65a30d)}
+    .vc-calc-milk{background:linear-gradient(135deg,#0369a1,#2563eb)}
+    .vc-calc-weight{background:linear-gradient(135deg,#c2410c,#db2777)}
+    @media(max-width:760px){.vc-calc-section{margin:14px 12px 4px;padding:14px}.vc-calc-grid{grid-template-columns:1fr}.vc-calc-card img{height:170px}}
+
     #authBox input { display:block; width:100%; box-sizing:border-box; margin:12px 0;
       padding:13px; border:1px solid #ccc; border-radius:9px; font-size:16px; }
     #authBox .auth-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:15px; }
@@ -305,6 +324,40 @@
       <a class="v3-quick-pill" href="./nutrition-feeding.html"><img class="v3-quick-img" src="./home-cat-nutrition.jpg" alt="" aria-hidden="true" loading="lazy"><span>Nutrition</span></a>
       <a class="v3-quick-pill" href="./cattle-breeds.html"><img class="v3-quick-img" src="./home3-cat-breeds.jpg" alt="" aria-hidden="true" loading="lazy"><span>Breeding</span></a>
     </div>
+
+    <!-- FARM CALCULATORS (16 Dec 2026) — near the top so visitors see them immediately -->
+    <section class="v3-section vc-calc-section" id="farmCalculators" aria-label="Farm calculators">
+      <div class="vc-calc-head">
+        <h2>🧮 Farm Calculators / فارم کیلکولیٹر</h2>
+        <p>Free &amp; easy — feed cost, milk profit and weight gain in seconds</p>
+      </div>
+      <div class="vc-calc-grid">
+        <a class="vc-calc-card vc-calc-feed" href="./feed-cost-calculator.html">
+          <img src="./dairyfeed-concentrate.jpg" alt="Cattle feed concentrate" loading="lazy">
+          <span class="vc-calc-body">
+            <h3>🌾 Feed Cost Calculator</h3>
+            <span>روزانہ اور ماہانہ خوراک کا خرچ معلوم کریں</span>
+            <span class="vc-calc-btn">Calculate Now →</span>
+          </span>
+        </a>
+        <a class="vc-calc-card vc-calc-milk" href="./milk-profit-calculator.html">
+          <img src="./dairyfeed-milking.jpg" alt="Milking dairy animals" loading="lazy">
+          <span class="vc-calc-body">
+            <h3>🥛 Milk Profit Calculator</h3>
+            <span>دودھ کی آمدن اور منافع معلوم کریں</span>
+            <span class="vc-calc-btn">Calculate Now →</span>
+          </span>
+        </a>
+        <a class="vc-calc-card vc-calc-weight" href="./weight-gain-calculator.html">
+          <img src="./clinexam-healthy-herd.jpg" alt="Healthy cattle herd" loading="lazy">
+          <span class="vc-calc-body">
+            <h3>⚖️ Weight Gain Calculator</h3>
+            <span>جانور کے وزن اور فربہ کاری کا منافع معلوم کریں</span>
+            <span class="vc-calc-btn">Calculate Now →</span>
+          </span>
+        </a>
+      </div>
+    </section>
 
     <!-- OPEN FEATURES: Quiz / Videos / Marketplace / Community -->
     <section class="v3-section vc-open" aria-label="Quiz, videos, marketplace and community">
@@ -881,39 +934,6 @@
             <h3>Artificial Insemination in Cattle</h3>
             <span class="v3-feat-meta">Breeding</span>
             <span class="v3-feat-btn">Read →</span>
-          </span>
-        </a>
-      </div>
-    </section>
-
-    <!-- FARM CALCULATORS (16 Dec 2026) -->
-    <section class="v3-section" aria-label="Farm calculators">
-      <div class="v3-head">
-        <h2>Farm Calculators</h2>
-      </div>
-      <div class="v3-feat-grid">
-        <a class="v3-feat-card" href="./feed-cost-calculator.html">
-          <img class="v3-feat-cover" src="./dairyfeed-concentrate.jpg" alt="Cattle feed concentrate" loading="lazy">
-          <span class="v3-feat-body">
-            <h3>Feed Cost Calculator</h3>
-            <span class="v3-feat-meta">Farm Calculator</span>
-            <span class="v3-feat-btn">Calculate →</span>
-          </span>
-        </a>
-        <a class="v3-feat-card" href="./milk-profit-calculator.html">
-          <img class="v3-feat-cover" src="./dairyfeed-milking.jpg" alt="Milking dairy animals" loading="lazy">
-          <span class="v3-feat-body">
-            <h3>Milk Profit Calculator</h3>
-            <span class="v3-feat-meta">Farm Calculator</span>
-            <span class="v3-feat-btn">Calculate →</span>
-          </span>
-        </a>
-        <a class="v3-feat-card" href="./weight-gain-calculator.html">
-          <img class="v3-feat-cover" src="./clinexam-healthy-herd.jpg" alt="Healthy cattle herd" loading="lazy">
-          <span class="v3-feat-body">
-            <h3>Weight Gain Calculator</h3>
-            <span class="v3-feat-meta">Farm Calculator</span>
-            <span class="v3-feat-btn">Calculate →</span>
           </span>
         </a>
       </div>
