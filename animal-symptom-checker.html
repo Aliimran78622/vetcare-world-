@@ -38,7 +38,7 @@ ul{padding-left:23px}footer{text-align:center;background:#e7eee8;padding:22px}.b
 <main>
 <p class="crumb"><a href="./index.html">Home</a> › Animal Symptom Checker: What Disease Does My Cow or Goat Have?</p>
 <article>
-<p><b>What is wrong with my animal?</b> Tick the signs you see and this free checker lists the most likely diseases to read about first — with links to full VetCare World guides. It does <b>not</b> diagnose: many diseases look alike, and only a veterinarian who examines the animal can confirm.</p>
+<p><b>What is wrong with my animal?</b> Tick <b>all</b> the signs you see — including specific signs such as nodules, mouth sores or udder swelling — and this free checker shows only diseases whose key signs match, ranked strongest first — with links to full VetCare World guides. It does <b>not</b> diagnose: many diseases look alike, and only a veterinarian who examines the animal can confirm.</p>
 <figure class="vc-figure"><img src="./clinexam-vet-exam.jpg" alt="Veterinarian examining a cow" loading="lazy"><figcaption>Check temperature, appetite, milk, dung and breathing before calling your vet — these details help diagnosis.</figcaption></figure>
 <h2>1. Choose the animal</h2>
 <div class="calc"><div><label>Animal / جانور<select id="scAnimal"><option value="cattle">Cow / Buffalo — گائے / بھینس</option><option value="goat">Goat / Sheep — بکری / بھیڑ</option><option value="calf">Calf / بچھڑا</option></select></label></div></div>
@@ -70,33 +70,63 @@ ul{padding-left:23px}footer{text-align:center;background:#e7eee8;padding:22px}.b
 <p>Still unsure? <a href="./online-consultation.html"><b>Book an online consultation</b></a> or read the <a href="./disease-treatment.html">Diseases &amp; Treatment guides</a>.</p>
 </article>
 <script>
+var SIGN_NAMES={fever:"high fever",offfeed:"not eating",nodules:"skin nodules",mouth:"mouth sores/drooling",udder:"hot swollen udder",milkdrop:"sudden milk drop",down:"down, cannot stand",diarrhea:"diarrhea",cough:"cough/fast breathing",bloat:"swollen left belly",bloodurine:"red/dark urine",ticks:"many ticks/pale gums",neckswell:"swollen throat/neck",nasal:"nasal discharge",lameness:"limping",abortion:"abortion"};
+/* key = a specific sign that MUST be present; need = minimum matched signs.
+   Generic signs alone (fever / not eating / milk drop) never produce a disease. */
 var RULES=[
- {name:"Lumpy Skin Disease (LSD)",url:"./lumpy-skin-disease-lsd-cattle.html",animals:["cattle"],signs:["nodules","fever","milkdrop","offfeed"],note:"Fever with firm skin nodules over the body is the classic LSD picture."},
- {name:"Foot and Mouth Disease (FMD)",url:"./foot-and-mouth-disease-fmd.html",animals:["cattle","goat"],signs:["mouth","fever","lameness","milkdrop","offfeed"],note:"Mouth sores, drooling and limping together point strongly to FMD."},
- {name:"Mastitis (udder infection)",url:"./mastitis-in-cattle.html",animals:["cattle","goat"],signs:["udder","milkdrop","fever"],note:"Hot, painful, swollen quarter with changed milk is mastitis until proven otherwise."},
- {name:"Milk Fever (hypocalcemia)",url:"./milk-fever-hypocalcemia.html",animals:["cattle"],signs:["down","offfeed"],note:"A cow down soon after calving, cold ears, weak — suspect milk fever; emergency."},
- {name:"Hemorrhagic Septicemia (HS)",url:"./hemorrhagic-septicemia-hs.html",animals:["cattle"],signs:["fever","neckswell","cough","offfeed"],note:"High fever with swollen throat and difficult breathing in buffalo/cattle — HS kills fast."},
- {name:"Ketosis",url:"./ketosis-dairy-cows.html",animals:["cattle"],signs:["offfeed","milkdrop"],note:"Fresh-calved cow off feed with falling milk and weight loss — check for ketosis."},
- {name:"Bloat (rumen tympany)",url:"./bloat-goats.html",animals:["cattle","goat"],signs:["bloat","offfeed"],note:"Tight swollen left flank with distress is bloat — emergency, call a vet."},
- {name:"Babesiosis / tick fever",url:"./bovine-anaplasmosis.html",animals:["cattle"],signs:["bloodurine","ticks","fever","milkdrop"],note:"Red urine, fever and ticks suggest blood parasites such as Babesia/Anaplasma."},
- {name:"PPR (goat plague)",url:"./ppr-goats.html",animals:["goat"],signs:["fever","diarrhea","nasal","mouth","offfeed"],note:"Fever, mouth sores, nasal discharge and diarrhea in goats — think PPR."},
- {name:"Goat Pox",url:"./goat-pox.html",animals:["goat"],signs:["nodules","fever"],note:"Skin nodules and fever in goats/sheep suggest goat pox."},
- {name:"Enterotoxaemia",url:"./enterotoxaemia-goats.html",animals:["goat"],signs:["diarrhea","down","offfeed"],note:"Sudden illness/death in well-fed goats after feed change — enterotoxaemia risk."},
- {name:"Calf Diarrhea",url:"./calf-diarrhea.html",animals:["calf"],signs:["diarrhea","offfeed","fever"],note:"Watery dung in a young calf — dehydration is the danger; fluids early."},
- {name:"Calf Pneumonia (BRD)",url:"./calf-pneumonia.html",animals:["calf","cattle"],signs:["cough","fever","nasal","offfeed"],note:"Cough, fever and fast breathing in calves — bovine respiratory disease."}
+ {name:"Lumpy Skin Disease (LSD)",url:"./lumpy-skin-disease-lsd-cattle.html",animals:["cattle"],key:["nodules"],need:1,signs:["nodules","fever","milkdrop","offfeed"],note:"Fever with firm skin nodules over the body is the classic LSD picture."},
+ {name:"Foot and Mouth Disease (FMD)",url:"./foot-and-mouth-disease-fmd.html",animals:["cattle","goat"],key:["mouth"],need:2,signs:["mouth","fever","lameness","milkdrop","offfeed"],note:"Mouth sores and drooling with fever or limping point strongly to FMD."},
+ {name:"Mastitis (udder infection)",url:"./mastitis-in-cattle.html",animals:["cattle","goat"],key:["udder"],need:1,signs:["udder","milkdrop","fever"],note:"Hot, painful, swollen quarter with changed milk is mastitis until proven otherwise."},
+ {name:"Milk Fever (hypocalcemia)",url:"./milk-fever-hypocalcemia.html",animals:["cattle"],key:["down"],need:1,signs:["down","offfeed"],note:"A cow down soon after calving, cold ears, weak — suspect milk fever; emergency."},
+ {name:"Hemorrhagic Septicemia (HS)",url:"./hemorrhagic-septicemia-hs.html",animals:["cattle"],key:["neckswell"],need:2,signs:["neckswell","fever","cough","offfeed"],note:"High fever with swollen throat and difficult breathing in buffalo/cattle — HS kills fast."},
+ {name:"Ketosis",url:"./ketosis-dairy-cows.html",animals:["cattle"],key:["offfeed","milkdrop"],mustAll:true,need:2,signs:["offfeed","milkdrop"],note:"Fresh-calved cow off feed with falling milk and weight loss — check for ketosis."},
+ {name:"Bloat (rumen tympany)",url:"./bloat-goats.html",animals:["cattle","goat"],key:["bloat"],need:1,signs:["bloat","offfeed"],note:"Tight swollen left flank with distress is bloat — emergency, call a vet."},
+ {name:"Babesiosis / tick fever",url:"./bovine-anaplasmosis.html",animals:["cattle"],key:["bloodurine","ticks"],alone:["bloodurine"],need:3,signs:["bloodurine","ticks","fever","milkdrop"],note:"Red urine, fever and ticks suggest blood parasites such as Babesia/Anaplasma."},
+ {name:"Brucellosis",url:"./brucellosis-cattle.html",animals:["cattle"],key:["abortion"],need:1,signs:["abortion","fever"],note:"Abortion, especially late in pregnancy or in several animals, must be tested for brucellosis."},
+ {name:"Brucellosis (goats)",url:"./brucellosis-goats.html",animals:["goat"],key:["abortion"],need:1,signs:["abortion","fever"],note:"Abortion in goats must be tested for brucellosis — it also infects people."},
+ {name:"Foot Rot",url:"./foot-rot-cattle.html",animals:["cattle"],key:["lameness"],need:1,signs:["lameness","fever"],note:"Limping with a hot, swollen foot and foul smell between the claws suggests foot rot."},
+ {name:"PPR (goat plague)",url:"./ppr-goats.html",animals:["goat"],key:["nasal","mouth","diarrhea"],need:3,signs:["fever","diarrhea","nasal","mouth","offfeed"],note:"Fever, mouth sores, nasal discharge and diarrhea together in goats — think PPR."},
+ {name:"Goat Pox",url:"./goat-pox.html",animals:["goat"],key:["nodules"],need:1,signs:["nodules","fever"],note:"Skin nodules and fever in goats/sheep suggest goat pox."},
+ {name:"Enterotoxaemia",url:"./enterotoxaemia-goats.html",animals:["goat"],key:["down"],need:2,signs:["down","diarrhea","offfeed"],note:"Sudden illness/death in well-fed goats after feed change — enterotoxaemia risk."},
+ {name:"Calf Diarrhea",url:"./calf-diarrhea.html",animals:["calf"],key:["diarrhea"],need:1,signs:["diarrhea","offfeed","fever"],note:"Watery dung in a young calf — dehydration is the danger; fluids early."},
+ {name:"Calf Pneumonia (BRD)",url:"./calf-pneumonia.html",animals:["calf","cattle"],key:["cough"],need:2,signs:["cough","fever","nasal","offfeed"],note:"Cough with fever and fast breathing in calves — bovine respiratory disease."}
 ];
+function matchDiseases(animal,picked){
+ var scored=[];
+ RULES.forEach(function(r){
+  if(r.animals.indexOf(animal)<0)return;
+  var matched=r.signs.filter(function(s){return picked.indexOf(s)>=0;});
+  var keyHits=r.key.filter(function(s){return picked.indexOf(s)>=0;});
+  if(r.mustAll ? keyHits.length<r.key.length : !keyHits.length)return;
+  var aloneHit=r.alone && r.alone.some(function(s){return picked.indexOf(s)>=0;});
+  if(matched.length<r.need && !aloneHit)return;
+  var score=keyHits.length*3+(matched.length-keyHits.length)+matched.length/r.signs.length;
+  scored.push({r:r,matched:matched,hits:matched.length,score:score});
+ });
+ scored.sort(function(a,b){return b.score-a.score||b.hits-a.hits;});
+ if(!scored.length)return scored;
+ /* Only strong matches: drop weak also-rans far below the best match. */
+ var top=scored[0].score,kept=[];
+ scored.forEach(function(x){
+  if(kept.length&&x.score<top*0.55)return;
+  /* Drop a weaker disease whose every matched sign is already explained
+     by a stronger match above it (e.g. limping inside FMD). */
+  var explained=kept.some(function(k){return x.matched.every(function(s){return k.r.signs.indexOf(s)>=0;});});
+  if(!explained)kept.push(x);
+ });
+ return kept.slice(0,3);
+}
 function checkSymptoms(){
  var animal=document.getElementById('scAnimal').value;
  var picked=[].slice.call(document.querySelectorAll('.sym:checked')).map(function(c){return c.value;});
  var out=document.getElementById('scResult');
  if(!picked.length){out.innerHTML='<div class="notice">Please tick at least one sign first. / پہلے کم از کم ایک علامت منتخب کریں۔</div>';return;}
- var scored=RULES.filter(function(r){return r.animals.indexOf(animal)>=0;}).map(function(r){
-   var hits=r.signs.filter(function(s){return picked.indexOf(s)>=0;}).length;
-   return {r:r,hits:hits,score:hits/r.signs.length};
- }).filter(function(x){return x.hits>0;}).sort(function(a,b){return b.score-a.score||b.hits-a.hits;});
- if(!scored.length){out.innerHTML='<div class="notice">No close match in this checker. Please consult a veterinarian for examination.</div>';return;}
- out.innerHTML='<h2>Most likely — read these first</h2>'+scored.slice(0,4).map(function(x){
-   return '<div class="result-card"><b><a href="'+x.r.url+'">'+x.r.name+'</a></b><br>'+x.r.note+'<br><small>Matched '+x.hits+' of your signs. Confirm with a veterinarian.</small></div>';
+ var scored=matchDiseases(animal,picked);
+ if(!scored.length){out.innerHTML='<div class="notice"><b>No strong match yet.</b> Fever, not eating or milk drop alone can occur in many diseases, so this checker will not guess. Tick every specific sign you can see — nodules, mouth sores, udder swelling, dung, urine, breathing, walking — or consult a veterinarian for examination.<br>ابھی کوئی مضبوط مماثلت نہیں — مزید مخصوص علامات منتخب کریں یا ڈاکٹر سے معائنہ کروائیں۔</div>';return;}
+ out.innerHTML='<h2>Strongest match first</h2><p><small>Only diseases whose key signs you actually ticked are shown, ranked by how well they match.</small></p>'+scored.map(function(x,i){
+   var strength=x.hits>=3?'Strong match':'Possible match';
+   var names=x.matched.map(function(s){return SIGN_NAMES[s]||s;}).join(', ');
+   return '<div class="result-card"><b>'+(i+1)+'. <a href="'+x.r.url+'">'+x.r.name+'</a></b> — '+strength+'<br>'+x.r.note+'<br><small>Your matching signs: '+names+'. Confirm with a veterinarian.</small></div>';
  }).join('')+'<p><a class="btn" href="./online-consultation.html">❓ Ask the Vet — Online Consultation</a></p>';
 }
 </script>
