@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vaccination Calendar: Cattle, Buffalo, Goat, Sheep & Poultry Schedule | VetCare World</title>
-<meta name="description" content="Simple vaccination calendar for cows, buffalo, goats, sheep and poultry: FMD, HS, LSD, PPR, enterotoxaemia and Newcastle schedules with first dose and repeat timing.">
-<meta name="keywords" content="vaccination calendar cattle, goat vaccination schedule, FMD HS LSD vaccine, PPR vaccine schedule, poultry vaccination chart">
+<meta name="description" content="International vaccination calendar for cattle, buffalo, goats, sheep and poultry: goat CD&T, PPR, goat pox, FMD, enterotoxaemia, HS and Newcastle schedules with first dose and repeat timing.">
+<meta name="keywords" content="international goat vaccination schedule, goat CD&T schedule, CCPP vaccine goats, kids does bucks vaccine calendar, PPR goat pox FMD bluetongue Q fever vaccine, cattle vaccination calendar, poultry vaccination chart">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://aliimran78622.github.io/vetcare-world-/vaccination-calendar.html">
 <meta name="theme-color" content="#176b45">
 <meta property="og:site_name" content="VetCare World">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Vaccination Calendar: Cattle, Buffalo, Goat, Sheep & Poultry Schedule | VetCare World">
-<meta property="og:description" content="Simple vaccination calendar for cows, buffalo, goats, sheep and poultry: FMD, HS, LSD, PPR, enterotoxaemia and Newcastle schedules with first dose and repeat timing.">
+<meta property="og:description" content="International vaccination calendar for cattle, buffalo, goats, sheep and poultry: goat CD&T, PPR, goat pox, FMD, enterotoxaemia, HS and Newcastle schedules with first dose and repeat timing.">
 <meta property="og:url" content="https://aliimran78622.github.io/vetcare-world-/vaccination-calendar.html">
 <meta property="og:image" content="https://aliimran78622.github.io/vetcare-world-/home3-cat-vaccination.jpg">
 <meta property="og:image:alt" content="Veterinarian vaccinating a cow">
@@ -42,10 +42,15 @@ ul{padding-left:23px}footer{text-align:center;background:#e7eee8;padding:22px}.b
 <figure class="vc-figure"><img src="./home3-cat-vaccination.jpg" alt="Veterinarian vaccinating a cow" loading="lazy"><figcaption>Vaccinate healthy animals only, keep the cold chain, and record date + batch number.</figcaption></figure>
 <div class="calc"><div><label>Animal / جانور<select id="vcAnimal" onchange="renderCal()">
 <option value="cattle">Cow / Buffalo — گائے / بھینس</option>
-<option value="goat">Goat / Sheep — بکری / بھیڑ</option>
+<option value="goat">Goat — بکری (International)</option>
+<option value="sheep">Sheep — بھیڑ</option>
 <option value="poultry">Poultry — مرغیاں</option>
 </select></label></div></div>
 <div id="vcOut" aria-live="polite"></div>
+<h2>🐐 International goat vaccination schedule — kids, does &amp; bucks</h2>
+<p>Goat vaccination is <b>not the same in every country</b>. Worldwide, the core vaccine is <b>CD&amp;T</b> — <i>Clostridium perfringens</i> types C &amp; D (enterotoxaemia / overeating disease) plus tetanus. In the USA, Europe, Australia and many other countries the usual pattern is: kids from vaccinated does at <b>6–8 weeks</b> with a booster <b>3–4 weeks later</b>, pregnant does boosted <b>2–4 weeks before kidding</b> so colostrum protects the kids, and bucks, wethers and adult does boosted <b>at least yearly</b> (more often in high-risk herds, as your vet advises).</p>
+<p><b>Risk-based vaccines</b> — rabies, caseous lymphadenitis (CL), orf/sore mouth, footrot, leptospirosis, Johne's disease, Q fever, kid-scour dam vaccines, mastitis vaccines where licensed, abortion vaccines (Chlamydia/Campylobacter) and pneumonia vaccines — are used only where that disease is a real herd risk. <b>Regional vaccines</b> — PPR, <b>CCPP (contagious caprine pleuropneumonia, from 3–4 months, repeated every 6–12 months where it occurs)</b>, goat pox, FMD, HS, contagious agalactia, bluetongue, Rift Valley fever and heartwater — belong to Asia, Africa and Middle East programmes where those diseases occur; they are not routine vaccines in disease-free countries, where suspected PPR or FMD must be reported to authorities at once. Brucellosis (Rev-1) and anthrax vaccination are <b>official-programme only</b> in many countries. There is still <b>no routine vaccine</b> for CAE (caprine arthritis encephalitis), scrapie or most internal parasites — testing, quarantine, culling and deworming programmes control those.</p>
+<div class="notice"><b>New goat / unknown history?</b> Treat it as unvaccinated: quarantine 2–3 weeks, start CD&amp;T with 2 doses 3–4 weeks apart as your vet advises, and record every date and batch number. Product, route and exact ages always follow the vaccine label and your veterinarian.</div>
 <h2>Golden rules of vaccination</h2>
 <ul><li>Vaccinate only <b>healthy</b> animals; deworm first where your vet advises.</li>
 <li>Keep vaccine cold (2–8&nbsp;°C) from shop to animal; never use expired or sun-heated vaccine.</li>
@@ -62,10 +67,40 @@ var CAL={
  ["Brucellosis (RB51 / S19)","Female calves 4–8 months only","Once in lifetime","Vet-supervised; never in adult/pregnant animals without vet order"],
  ["Black Quarter (BQ)","From 6 months","Yearly, before rainy season","In BQ-prone areas"],
  ["Anthrax","From 6 months","Yearly","Only in anthrax-prone areas, per govt programme"]],
- goat:[["PPR (goat plague)","From 3–4 months","Yearly (or as local programme advises)","Deadliest goat disease — never skip"],
- ["Enterotoxaemia (ET)","From 3 months; booster after 2–4 weeks first time","Every 6 months","Also vaccinate does before kidding as vet advises"],
- ["Goat Pox","From 3 months","Yearly","In pox-prone areas"],
- ["Foot & Mouth Disease (FMD)","From 4 months","Every 6 months","Where FMD is present"],
+ goat:[
+ ["🌍 CORE WORLDWIDE — CD&T (Clostridium perfringens C & D + Tetanus): kids from vaccinated does","First dose 6–8 weeks","Booster 3–4 weeks later","Core goat vaccine in USA, Europe, Australia and worldwide; kids need colostrum first"],
+ ["🌍 CORE WORLDWIDE — CD&T: kids from unvaccinated / unknown does","Start in first few weeks, as vet advises","Booster 3–4 weeks later; sometimes a 3rd dose","Do not wait until 3 months if the doe was not vaccinated"],
+ ["🌍 CORE WORLDWIDE — CD&T: pregnant does","Booster 2–4 weeks before kidding","Every kidding / at least yearly","Protects newborn kids through colostrum; first-timers need 2 doses 3–4 weeks apart"],
+ ["🌍 CORE WORLDWIDE — CD&T: bucks, wethers & adult does","2 doses 3–4 weeks apart if history unknown","At least yearly; every 6 months in high-risk / heavy-grain herds as vet advises","Goat clostridial immunity can fade faster than sheep"],
+ ["🌍 RISK-BASED — Rabies","Age / product as vet advises","Repeat as label & local law require","Only where rabies risk or rules require it; vet-administered in many countries"],
+ ["🌍 RISK-BASED — Caseous Lymphadenitis (CL)","Before exposure / as vet advises; booster per label","Yearly where used","Only in herds/areas with CL risk; can affect blood-test results — ask vet first"],
+ ["🌍 RISK-BASED — Contagious Ecthyma (Orf / Sore Mouth)","Only on infected premises, as vet directs","As vet directs","Live vaccine can spread virus — never use on a clean farm without vet order"],
+ ["🌍 RISK-BASED — Abortion vaccines (Chlamydia / Campylobacter)","Breeding does before breeding, as vet advises","Yearly before breeding where used","Only where abortion disease is diagnosed / known risk"],
+ ["🌍 RISK-BASED — Pneumonia (Mannheimia / Pasteurella)","Around 6–8 weeks where risk is high","Booster per label","For housed, transported or pneumonia-prone herds; vet decision"],
+ ["🌏 REGIONAL / ENDEMIC — PPR (Peste des Petits Ruminants / Goat Plague)","From 3–4 months","Repeat as local programme advises (often every 3 years)","Asia, Africa & Middle East programmes; not a routine vaccine in PPR-free USA/Europe — report suspected disease"],
+ ["🌏 REGIONAL / ENDEMIC — Goat Pox","From 3–4 months; booster 3–4 weeks later first time","Yearly","Where goat pox is present / pox-prone areas"],
+ ["🌏 REGIONAL / ENDEMIC — Foot & Mouth Disease (FMD)","From 3–4 months; booster 3–4 weeks later first time","Every 6–12 months as programme advises","Only where FMD is present / official programme; FMD-free countries do not routinely vaccinate"],
+ ["🌏 REGIONAL / ENDEMIC — Enterotoxaemia (ET, where CD&T not used)","From 3–4 months; booster 3–4 weeks later first time","Every 6–12 months","Use ET or CD&T as locally available — do not duplicate without vet advice"],
+ ["🌏 REGIONAL / ENDEMIC — Haemorrhagic Septicaemia (HS)","From 3–4 / 6 months as local programme advises; booster per label","Every 6–12 months, before rainy season","Where HS is a known risk, especially South Asia"],
+ ["🌍 RISK-BASED — Broader Clostridial / Multivalent (8-in-1 type, where used instead of CD&T)","Kids 6–8 weeks; booster 3–4 weeks later","Yearly; does 2–4 weeks before kidding","Covers extra clostridia such as blackleg / malignant oedema / black disease in some countries — use CD&T OR multivalent as vet advises, do not duplicate"],
+ ["🌍 RISK-BASED — Footrot (Dichelobacter nodosus)","Before wet / muddy season, as vet advises","Booster per label, often every 6 months","Wet farms and footrot herds; works only with trimming, foot care and culling chronic cases"],
+ ["🌍 RISK-BASED — Leptospirosis","As vet advises in wet / rodent / abortion-risk herds","Yearly where used","Serovar match matters; also a human-health risk — vet decision"],
+ ["🌍 RISK-BASED — Johne's Disease (Paratuberculosis)","Young kids only, as vet / official programme directs","Usually once in lifetime where used","Only in infected herds under vet control; can affect TB / Johne's test results"],
+ ["🌍 RISK-BASED — Q Fever (Coxiella burnetii)","Breeding does before breeding, 2-dose primary course as label directs","Yearly booster where used","Europe / dairy-goat abortion and human-health risk; vet-supervised"],
+ ["🌍 RISK-BASED — Kid Scour (E. coli / Salmonella / Rotavirus, dam vaccines)","Does before kidding, as label / vet directs","Each kidding where used","Only where kid diarrhoea pattern is diagnosed; colostrum management is still essential"],
+ ["🌍 RISK-BASED — Mastitis (Staphylococcus aureus, where licensed)","As label / vet directs in dairy herds","Booster per label","Available only in some countries; never replaces milking hygiene and mastitis control"],
+ ["🌏 REGIONAL / ENDEMIC — CCPP (Contagious Caprine Pleuropneumonia)","From 3–4 months","Every 6–12 months as local programme / product advises, before cold / dusty / winter season","Deadly Mycoplasma pneumonia of goats in Asia, Africa & Middle East — never skip where CCPP occurs; coughing + fever + deaths = isolate and call vet at once"],
+ ["🌏 REGIONAL / ENDEMIC — Contagious Agalactia (Mycoplasma agalactiae)","As vet / local programme advises","Often every 6 months where used","Mediterranean, Africa & Asia dairy goats/sheep; udder, joint and eye disease"],
+ ["🌏 REGIONAL / OFFICIAL — Bluetongue","From 3 months where programme requires; before vector season","Yearly / as official programme directs","Serotype-specific vaccine; Europe, Africa, Americas & Asia programmes — follow government rules, pregnancy cautions apply"],
+ ["🌏 REGIONAL / OFFICIAL — Rift Valley Fever","As official programme directs, before rainy / mosquito season","Yearly where used","Africa & Arabian Peninsula; abortion risk — live vaccine pregnancy cautions, vet / government direction only"],
+ ["🌏 REGIONAL — Heartwater (Ehrlichia ruminantium)","As vet directs in tick areas","Per product / vet advice","Southern Africa & Caribbean tick-borne disease; vaccine availability is limited"],
+ ["🌏 REGIONAL — Nairobi Sheep Disease (goats can be affected)","As official programme directs","Per programme","East Africa tick-borne disease; mainly sheep, goats in risk areas"],
+ ["🌏 OFFICIAL PROGRAMME ONLY — Brucellosis (Rev-1) / Anthrax","Only age/group named by government programme","Only as official programme directs","Never vaccinate on your own; rules, safety and testing differ by country"]],
+ sheep:[["🌍 CD&T (Enterotoxaemia + Tetanus): lambs","First dose 6–8 weeks","Booster 3–4 weeks later","Ewes: booster 2–4 weeks before lambing; adults yearly"],
+ ["PPR (sheep & goats)","From 3–4 months","Repeat as local programme advises","Where PPR is present"],
+ ["Sheep Pox","From 3–4 months; booster 3–4 weeks later first time","Yearly","Use sheep pox vaccine for sheep, goat pox for goats"],
+ ["Foot & Mouth Disease (FMD)","From 3–4 months; booster 3–4 weeks later first time","Every 6–12 months as programme advises","Where FMD is present"],
+ ["Enterotoxaemia (ET)","From 3–4 months; booster 3–4 weeks later first time","Every 6–12 months","Where CD&T combination is not used"],
  ["HS (sheep/goats)","From 6 months","Yearly before rains","Where advised locally"]],
  poultry:[["Newcastle Disease (ND)","Day-old spray/eye drop, boosters as schedule","Regular boosters (often every 6–8 weeks layers)","Follow hatchery/vet schedule exactly"],
  ["Infectious Bursal Disease (IBD/Gumboro)","Around 12–18 days","Booster as advised","Timing depends on maternal antibodies"],
@@ -79,7 +114,7 @@ function renderCal(){
 }
 renderCal();
 </script>
-<section class="vc-urdu" dir="rtl" lang="ur"><h2>اردو خلاصہ</h2><p>یہ صفحہ کسانوں کی عام رہنمائی کے لیے ہے۔ کسی بھی بیماری، ویکسین یا خوراک کے فیصلے سے پہلے اپنے مقامی ویٹرنری ڈاکٹر سے ضرور مشورہ کریں۔ ایمرجنسی میں فوراً ڈاکٹر کو بلائیں۔</p></section>
+<section class="vc-urdu" dir="rtl" lang="ur"><h2>اردو خلاصہ</h2><p>بکریوں کے لیے دنیا بھر کی بنیادی ویکسین CD&amp;T ہے: بچوں کو 6–8 ہفتے پر پہلی خوراک اور 3–4 ہفتے بعد بوسٹر، بچے دینے سے 2–4 ہفتے پہلے ماں کو بوسٹر، اور بڑے جانوروں کو کم از کم سالانہ بوسٹر۔ PPR، CCPP (بکریوں کا متعدی نمونیا، 3–4 ماہ سے، جہاں بیماری ہو وہاں ہر 6–12 ماہ بعد)، گوٹ پاکس، FMD اور HS علاقائی بیماریوں کی ویکسین ہیں جہاں یہ بیماریاں موجود ہوں۔ یہ صفحہ کسانوں کی عام رہنمائی کے لیے ہے۔ کسی بھی بیماری، ویکسین یا خوراک کے فیصلے سے پہلے اپنے مقامی ویٹرنری ڈاکٹر سے ضرور مشورہ کریں۔ ایمرجنسی میں فوراً ڈاکٹر کو بلائیں۔</p></section>
 </main>
 <footer><p>🐄 <b>VetCare World</b> — Healthy Animals. Prosperous Farmers.</p>
 <p><a href="./index.html">Home</a> · <a href="./online-consultation.html">Online Consultation</a> · <a href="./disease-treatment.html">Diseases &amp; Treatment</a> · <a href="./vaccination.html">Vaccination</a></p>
