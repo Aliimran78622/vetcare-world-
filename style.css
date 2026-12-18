@@ -4243,3 +4243,17 @@ body.vc-home-v2 .vc-group-card .vc-member-count{display:block;margin-top:8px;col
   body.vc-home-v2 .vc-mobile-search-btn{width:34px;height:34px}
   .header-actions .menu-btn{height:34px;min-width:34px;padding:0 8px;font-size:18px}
 }
+
+/* Hero picture (18 Dec 2026, his final picture): full banner image on top,
+   existing Explore/Join buttons below it; rest of homepage unchanged. */
+.vc-sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.v3-hero.vc-hero-picture{display:block;min-height:0;padding:0;background:#0a3d27}
+.vc-hero-picture-media{display:block;line-height:0}
+.vc-hero-picture-media img{display:block;width:100%;height:auto;aspect-ratio:1672/941;object-fit:cover}
+.v3-hero.vc-hero-picture .v3-hero-copy{max-width:none;padding:14px 16px 16px;background:linear-gradient(90deg,#0a3d27,#0e5a38)}
+.v3-hero.vc-hero-picture .v3-hero-actions{justify-content:center}
+@media(max-width:700px){
+  .v3-hero.vc-hero-picture{min-height:0;background:#0a3d27}
+  .v3-hero.vc-hero-picture .v3-hero-copy{padding:12px 12px 14px}
+  .v3-hero.vc-hero-picture .v3-hero-actions .v3-btn{flex:1 1 0;padding:11px 8px;font-size:13px}
+}
