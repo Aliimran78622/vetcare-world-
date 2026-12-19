@@ -28,7 +28,7 @@
 
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=36.17">
+  <link rel="stylesheet" href="./style.css?v=36.18">
   <link rel="stylesheet" href="./assistant.css?v=3">
   <link rel="preload" as="image" href="./hero-final-18dec-v2.jpg" media="(min-width: 701px)" fetchpriority="high">
   <link rel="preload" as="image" href="./hero-final-18dec-v2-mobile.jpg" media="(max-width: 700px)" fetchpriority="high">
@@ -176,7 +176,7 @@
 <header class="topbar">
   <a class="brand" href="#home" aria-label="VetCare World Home">
     <img class="brand-logo-img" src="./brand-cow-logo.jpg" alt="VetCare World logo" width="64" height="64">
-    <span class="brand-copy">VetCare <b>World</b><small>Grow Knowledge. Grow Together.</small></span>
+    <span class="brand-copy">VetCare <b>World</b><small>Discover the Extraordinary Animal World.</small></span>
   </a>
   <p class="vc-header-tagline">Global Veterinary Knowledge •<br>Livestock Education • Farming Community</p>
   <form class="vc-header-search" id="vcHeaderSearch" role="search">
@@ -299,40 +299,82 @@
   <!-- HOME -->
   <section id="home" class="page">
 
-    <!-- HERO (v3 — matches the approved mockup: vet + cattle photo, text left) -->
-    <section class="v3-hero vc-hero-picture" aria-label="VetCare World — Healthy Animals, Prosperous Farmers">
-      <h1 class="vc-sr-only">Healthy Animals. Prosperous Farmers. — VetCare World</h1>
-      <picture class="vc-hero-picture-media">
-        <source media="(max-width: 700px)" srcset="./hero-final-18dec-v2-mobile.jpg">
-        <img src="./hero-final-18dec-v2.jpg" alt="VetCare World — Healthy Animals, Prosperous Farmers. Veterinarian holding a calf at the VetCare World Animal Health Centre and Research Farm, with cattle in a modern shed" width="1672" height="941" fetchpriority="high" decoding="async">
-      </picture>
-      <div class="v3-hero-copy">
-        <p class="vc-sr-only">Veterinary knowledge, practical learning and livestock opportunities.</p>
-        <div class="v3-hero-actions">
-          <button type="button" class="v3-btn v3-btn-primary" data-scroll-to="v3Categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/></svg> Explore Knowledge →</button>
-          <button type="button" class="v3-btn v3-btn-primary" data-target="askvet">❓ Ask the Vet — ڈاکٹر سے پوچھیں</button>
-          <button type="button" class="v3-btn v3-btn-join" data-target="groups"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Join Community</button>
+    <!-- HOMEPAGE DESIGN 2 (19 Dec 2026, his final: "live krdin") —
+         top look from his reference; every section below, search IDs,
+         login and SPA navigation preserved unchanged. -->
+    <section class="d2-hero" aria-label="VetCare World — Healthy Animals, Prosperous Farmers">
+      <img class="d2-hero-photo" src="./hero-final-18dec-v2.jpg" alt="Veterinarian holding a calf at the VetCare World Animal Health Centre and Research Farm, with cattle in a modern shed" width="1672" height="941" fetchpriority="high" decoding="async">
+      <div class="d2-hero-in">
+        <h1>Healthy Animals.<br><span class="d2-y">Prosperous Farmers.</span></h1>
+        <p>Learn • Care • Grow • Together</p>
+        <div class="d2-hero-actions">
+          <button type="button" class="d2-btn" data-scroll-to="v3Categories">Explore Knowledge →</button>
+          <button type="button" class="d2-btn d2-btn-ghost" data-target="askvet">❓ Ask the Vet — ڈاکٹر سے پوچھیں</button>
+          <button type="button" class="d2-btn d2-btn-yellow" data-target="groups">Join Community</button>
         </div>
       </div>
     </section>
 
-    <!-- SEARCH (wired to the existing live search — same IDs as before) -->
-    <div class="v3-search">
+    <!-- SEARCH (existing live search, same IDs as before) -->
+    <div class="v3-search d2-search">
       <form class="v3-search-form" id="vcHeroSearch" role="search">
-        <span class="v3-search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
-        <input id="vcHeroSearchInput" type="search" placeholder="Search diseases, treatments…" aria-label="Search VetCare World" autocomplete="off">
+        <span class="v3-search-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" width="20" height="20"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+        <input id="vcHeroSearchInput" type="search" placeholder="Search diseases, treatments, breeds, or anything…" aria-label="Search VetCare World" autocomplete="off">
         <button class="v3-btn v3-btn-green" type="submit">Search</button>
       </form>
       <div id="vcHeroSearchDropdown" class="v3-search-drop" hidden></div>
     </div>
 
-    <!-- QUICK PILLS -->
-    <div class="v3-quick" aria-label="Quick links">
-      <a class="v3-quick-pill" href="./disease-treatment.html"><img class="v3-quick-img" src="./home-cat-disease.jpg" alt="" aria-hidden="true" loading="lazy"><span>Diseases</span></a>
-      <button type="button" class="v3-quick-pill" data-target="library" data-book-topic-link="vaccination"><img class="v3-quick-img" src="./home3-cat-vaccination.jpg" alt="" aria-hidden="true" loading="lazy"><span>Vaccination</span></button>
-      <a class="v3-quick-pill" href="./nutrition-feeding.html"><img class="v3-quick-img" src="./home-cat-nutrition.jpg" alt="" aria-hidden="true" loading="lazy"><span>Nutrition</span></a>
-      <a class="v3-quick-pill" href="./cattle-breeds.html"><img class="v3-quick-img" src="./home3-cat-breeds.jpg" alt="" aria-hidden="true" loading="lazy"><span>Breeding</span></a>
+    <!-- 8 CATEGORIES -->
+    <div class="d2-cats" aria-label="Categories">
+      <a class="d2-cat" href="./disease-treatment.html"><span class="d2-cir" style="background:#16a34a">🩺</span>Diseases &amp; Treatment</a>
+      <a class="d2-cat" href="./vaccination.html"><span class="d2-cir" style="background:#38bdf8">💉</span>Vaccination &amp; Prevention</a>
+      <a class="d2-cat" href="./nutrition-feeding.html"><span class="d2-cir" style="background:#eab308">🌾</span>Feed &amp; Nutrition</a>
+      <a class="d2-cat" href="./cattle-breeds.html"><span class="d2-cir" style="background:#b91c1c">🐄</span>Breeds &amp; Breeding</a>
+      <a class="d2-cat" href="./farm-management.html"><span class="d2-cir" style="background:#15803d">🏠</span>Farm Management</a>
+      <a class="d2-cat" href="./calf-diseases.html"><span class="d2-cir" style="background:#7c3aed">🐮</span>Calf &amp; Young Stock Care</a>
+      <a class="d2-cat" href="./poultry.html"><span class="d2-cir" style="background:#f97316">🐔</span>Poultry</a>
+      <a class="d2-cat" href="./dog-vaccination-schedule.html"><span class="d2-cir" style="background:#ec4899">🐾</span>Pets</a>
     </div>
+
+    <!-- FEATURE: expensive bulls + learning library -->
+    <div class="d2-feat">
+      <a class="d2-card d2-bulls" href="./most-expensive-bulls-in-the-world.html">
+        <span class="d2-play" aria-hidden="true">▶</span>
+        <h2>Top 10<br><span class="d2-y">Most Expensive<br>Bulls</span> in the World</h2>
+        <span class="d2-btn d2-btn-red">Watch Now ▶</span>
+      </a>
+      <div class="d2-card d2-lib">
+        <h2>📖 Learning Library <button type="button" class="d2-viewall" data-target="library">View All →</button></h2>
+        <div class="d2-lib-grid">
+          <button type="button" class="d2-lib-item" data-target="library"><img src="./clinexam-history.jpg" alt="Veterinary books" loading="lazy"><span><span class="d2-pill">PDF</span> PDF Books</span><small>Free Guides</small></button>
+          <a class="d2-lib-item" href="./videos.html"><img src="./home3-watch.jpg" alt="VetCare World videos" loading="lazy"><span><span class="d2-pill d2-pill-blue">▶</span> Videos</span><small>Expert Tips</small></a>
+          <a class="d2-lib-item" href="./animal-database.html"><img src="./home-cat-disease.jpg" alt="Animal pictures" loading="lazy"><span><span class="d2-pill d2-pill-sky">🖼</span> Pictures</span><small>Animal Database</small></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOBAL IMPACT (real numbers only) -->
+    <section class="d2-impact" aria-label="Global impact">
+      <div><h2>🌍 Global Impact</h2><p>A Worldwide Community for Animal Health — English + Urdu, free for everyone.</p></div>
+      <div class="d2-stat"><b>480+</b><span>Free Pages &amp; Guides</span></div>
+      <div class="d2-stat"><b>123</b><span>Breeds Compared</span></div>
+      <div class="d2-stat"><b>10+</b><span>Free Farm Tools</span></div>
+      <div class="d2-stat"><b>100%</b><span>Free Guides</span></div>
+    </section>
+
+    <!-- MARKETPLACE / COMMUNITIES / EARNING -->
+    <div class="d2-trio">
+      <div class="d2-card d2-trio-card"><div class="d2-tx"><h3>🛒 Marketplace</h3><p>Buy &amp; Sell Livestock, Feed &amp; Veterinary Products</p><button type="button" class="d2-btn" data-target="market">Visit Marketplace →</button></div><img src="./home3-market.jpg" alt="Livestock market" loading="lazy"></div>
+      <div class="d2-card d2-trio-card"><div class="d2-tx"><h3>👥 Communities</h3><p>Connect with Farmers, Vets &amp; Experts</p><button type="button" class="d2-btn" data-target="groups">Join Community →</button></div><img src="./home3-community.jpg" alt="Farmers and veterinarian" loading="lazy"></div>
+      <div class="d2-card d2-trio-card"><div class="d2-tx"><h3>💰 Earning Centre</h3><p>Learn &amp; Earn with VetCare World</p><button type="button" class="d2-btn" data-target="earning">Start Earning →</button></div><img src="./dairyfeed-milking.jpg" alt="Dairy farming income" loading="lazy"></div>
+    </div>
+
+    <!-- BANNER -->
+    <section class="d2-banner" aria-label="Join VetCare World">
+      <h2>Grow Knowledge.<br><span class="d2-y">Grow Together.</span></h2>
+      <button type="button" class="d2-btn d2-btn-yellow" data-target="groups">Join VetCare World →</button>
+    </section>
 
     <!-- OPEN FEATURES: Quiz / Videos / Marketplace / Community -->
     <section class="v3-section vc-open" aria-label="Quiz, videos, marketplace and community">
@@ -1585,12 +1627,14 @@
 <footer class="site-footer"><div class="vc-footer-main"><div class="vc-footer-brand"><strong>🐄 VetCare World</strong><small>Healthy Animals. Smarter Farming. Better Future.</small></div><div><b>Quick Links</b><a href="#home">Home</a><a href="#knowledge">Knowledge Centre</a><a href="#library">Learning Library</a><a href="./learning-academy.html">🎓 Learning Academy Quiz</a><a href="./animal-database.html">🐄 Animal Database</a><a href="./videos.html">▶️ Videos &amp; Documentaries</a><a href="#market">Marketplace</a></div><div><b>More Links</b><a href="#groups">Communities</a><a href="#earning">Earning Centre</a><a href="./earning-centre.html">Earning Centre Guide</a><a href="./about-us.html">About Us</a><a href="./privacy-policy.html">Privacy Policy</a><a href="./terms-and-conditions.html">Terms &amp; Conditions</a><a href="./medical-disclaimer.html">Medical Disclaimer</a><a href="./copyright-policy.html">Copyright Policy</a><a href="./contact.html">Contact Us</a><a href="./online-consultation.html">Online Consultation</a></div><div><b>Follow Us</b><div class="social-links" aria-label="Follow VetCare World"><a href="https://www.facebook.com/vetcareworld786" target="_blank" rel="noopener" title="VetCare World on Facebook" aria-label="VetCare World on Facebook">f</a><a href="https://www.youtube.com/@VetCareWorld786" target="_blank" rel="noopener" aria-label="VetCare World on YouTube" title="YouTube">▶</a><a href="https://wa.me/923227211322" target="_blank" rel="noopener" aria-label="VetCare World on WhatsApp" title="WhatsApp">◉</a></div></div><em>Together for a<br>Healthier Livestock World</em></div><div class="vc-copyright">© 2026 VetCare World. All Rights Reserved. <span>Build Together. Learn Together. ♥</span><a href="https://www.facebook.com/vetcareworld786" target="_blank" rel="noopener">Follow us on Facebook →</a></div></footer>
 
 <!-- MOBILE NAVIGATION -->
-<nav class="mobile-nav">
+<nav class="mobile-nav d2-bnav" aria-label="Bottom">
   <button data-target="home" type="button" class="active">🏠 <small>Home</small></button>
-  <button data-target="knowledge" type="button">🎓 <small>Learn</small></button>
-  <button data-target="market" type="button">🐂 <small>Market</small></button>
-  <button data-target="groups" type="button">👥 <small>Groups</small></button>
-  <button data-target="earning" type="button">💰 <small>Earn</small></button>
+  <button data-target="knowledge" type="button">📖 <small>Knowledge</small></button>
+  <button data-target="library" type="button">▶️ <small>Library</small></button>
+  <button data-target="market" type="button">🛒 <small>Marketplace</small></button>
+  <button data-target="groups" type="button">👥 <small>Communities</small></button>
+  <button data-target="earning" type="button">💰 <small>Earning</small></button>
+  <a class="d2-wa" href="https://wa.me/923227211322" target="_blank" rel="noopener" aria-label="WhatsApp">✆</a>
 </nav>
 
 <!-- APPLICATION JAVASCRIPT -->
