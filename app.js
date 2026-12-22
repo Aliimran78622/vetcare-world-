@@ -3731,6 +3731,16 @@ function libraryCategoryLabel(category) {
 // "Other Topics" topic automatically.
 const BOOK_DEFAULT_COVER = 'default.jpg';
 const BOOK_COVER_BY_TITLE = {
+  "Caprine Arthritis Encephalitis (CAE) in Goats — Complete Pictorial Guide: Clinical Signs, Control & Prevention | VetCare World": 'book-cae-goats.jpg',
+  "Urinary Calculi in Goats — Complete Pictorial Guide: Clinical Signs, Treatment, Medicines & Prevention | VetCare World": 'book-urinary-calculi-goats.jpg',
+  "Necrotic Enteritis in Broiler Chickens — Complete Pictorial Guide: Causes, Signs, Gut Damage, Treatment & Prevention": 'book-necrotic-enteritis.jpg',
+  "Infectious Laryngotracheitis (ILT) in Chickens — Complete Pictorial Guide: Signs, Diagnosis, Vaccination & Biosecurity": 'book-ilt-chickens.jpg',
+  "Avian Encephalomyelitis in Poultry — Complete Pictorial Guide: Tremors, Signs, Diagnosis, Vaccination & Control": 'book-avian-encephalomyelitis.jpg',
+  "Egg Drop Syndrome (EDS) in Layer Chickens — Complete Pictorial Guide: Signs, Shell-less Eggs, Diagnosis & Prevention": 'book-egg-drop.jpg',
+  "Sheep Scab (Psoroptic Mange) — Complete Pictorial Guide: Signs, Mite Life Cycle, Dipping, Treatment & Prevention": 'book-sheep-scab.jpg',
+  "Contagious Agalactia in Goats and Sheep — Complete Pictorial Guide: Mastitis, Arthritis, Eye Signs, Treatment & Control": 'book-contagious-agalactia.jpg',
+  "Canine Distemper in Dogs — Complete Pictorial Guide: Signs, Diagnosis, Treatment, Vaccination & Prevention": 'book-canine-distemper.jpg',
+  "Canine Parvovirus in Dogs — Complete Pictorial Guide: Signs, Rapid Test, Treatment, Vaccination & Prevention": 'book-canine-parvo.jpg',
   'Most Expensive Sheep & Goat Breeds of the World — Complete Pictorial Guide': 'expensive-sheep-goats.jpg',
   'Poultry Nutrition Foundations — The Complete Pictorial Guide': 'pn-foundations.jpg',
   'Nutrient Requirements & Feeding Standards for Poultry — The Complete Pictorial Guide': 'pn-requirements.jpg',
@@ -4102,7 +4112,22 @@ const BOOK_BADGE_BY_TITLE = {
 };
 function bookBadgeFor(title) { return BOOK_BADGE_BY_TITLE[title] || ''; }
 let activeBookTopic = 'all';
-function bookCoverFor(title) { return BOOK_COVER_BY_TITLE[title] || BOOK_DEFAULT_COVER; }
+function bookCoverFor(title) {
+  if (BOOK_COVER_BY_TITLE[title]) return BOOK_COVER_BY_TITLE[title];
+  // Species fallback (22 Dec 2026): a new guide without an exact cover must
+  // still show its own species, never the default cow on a non-cattle book.
+  const t = String(title || '').toLowerCase();
+  if (/\b(dog|dogs|canine|puppy|puppies)\b/.test(t)) return 'book-cover-dog.jpg';
+  if (/\b(cat|cats|feline|kitten|kittens)\b/.test(t)) return 'book-cover-cat.jpg';
+  if (/broiler/.test(t)) return 'book-cover-broiler.jpg';
+  if (/\b(layer|layers|egg)\b/.test(t) && /(chicken|poultry|hen|egg)/.test(t)) return 'book-cover-layer.jpg';
+  if (/(poultry|chicken|chickens|hen|hens|avian|fowl|chick|chicks|duck)/.test(t)) return 'book-cover-poultry.jpg';
+  if (/(goat|goats|caprine|kid|kids)/.test(t) && !/(cattle|buffalo|cow)/.test(t)) return 'book-cover-goat.jpg';
+  if (/(sheep|ovine|lamb)/.test(t) && !/(cattle|buffalo|cow)/.test(t)) return 'book-cover-sheep.jpg';
+  if (/buffalo/.test(t) && !/(cattle|cow)/.test(t)) return 'book-cover-buffalo.jpg';
+  if (/\b(calf|calves)\b/.test(t)) return 'book-cover-calf.jpg';
+  return BOOK_DEFAULT_COVER;
+}
 function bookTopicFor(title) { return BOOK_TOPIC_BY_TITLE[title] || 'other'; }
 function bookKeywordsFor(title) { return BOOK_KEYWORDS_BY_TITLE[title] || ''; }
 function formatFileSizeMB(bytes) { return bytes ? `${(bytes / 1048576).toFixed(1)} MB` : ''; }
