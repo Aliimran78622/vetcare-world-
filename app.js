@@ -3243,7 +3243,7 @@ function openMarketDetail(listing) {
     detail.appendChild(makeButton('Delete this listing', 'vc-detail-delete', () => deleteMarketplaceListing(listing, true)));
   }
   // Report listing (9 Dec 2026): no reports table exists, so the
-  // report goes to the clinic WhatsApp as a prefilled message naming
+  // report goes via the Consultation page (clinic WhatsApp lives only there) naming
   // the listing — the admin can then hide/delete it in the panel.
   if (listing.seller_id && listing.source === 'supabase') {
     const actions = document.createElement('div'); actions.className = 'vc-detail-actions';
@@ -3284,7 +3284,7 @@ function openMarketDetail(listing) {
     const report = document.createElement('a');
     report.className = 'vc-detail-report';
     const text = 'Assalam-o-Alaikum, I want to report a VetCare World marketplace listing.\nTitle: ' + listing.title + '\nListing ID: ' + listing.id + '\nReason: ';
-    report.href = 'https://wa.me/923227211322?text=' + encodeURIComponent(text);
+    report.href = 'online-consultation.html';
     report.target = '_blank';
     report.rel = 'noopener';
     report.textContent = '🚩 Report this listing';

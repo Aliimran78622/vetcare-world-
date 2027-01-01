@@ -77,7 +77,7 @@ footer{text-align:center;color:#5b6b60;padding:20px;font-size:14px}footer a{colo
 <p class="muted" id="boardStatus" role="status"></p>
 </div>
 <button class="btn" id="againBtn" type="button">Play again</button>
-<a class="btn alt" id="shareBtn" target="_blank" rel="noopener" href="#">Share on WhatsApp</a>
+<a class="btn alt" id="shareBtn" href="online-consultation.html">Book a Consultation</a>
 <a class="btn alt" href="./index.html#library">📖 Learning Library</a>
 <a class="btn alt" href="./index.html">🏠 Home</a>
 </section>
@@ -152,7 +152,6 @@ function finish(){
     p.textContent=(r.ok?'✅ ':'❌ ')+(idx+1)+'. '+r.q+' — Correct answer: '+r.correct+' ';
     var a=document.createElement('a');a.href='./'+r.href;a.textContent=r.label;p.appendChild(a);rl.appendChild(p);
   });
-  $('shareBtn').href='https://wa.me/?text='+encodeURIComponent('I scored '+state.score+'/'+total+' on the free VetCare World Learning Academy quiz! Try it: https://aliimran78622.github.io/vetcare-world-/learning-academy.html');
   $('boardSubmit').classList.toggle('hidden',!state.boardReady);
   $('boardStatus').textContent='';
   show('resultCard');loadBoard();
