@@ -3727,26 +3727,6 @@ body.vc-home-v2 .vc-header-search button svg{width:15px;height:15px;display:bloc
   margin-top: 8px;
 }
 
-/* WhatsApp contact button in the listing detail view (Final
-   Improvement Version, 28 Nov 2026) — shown only when the seller
-   entered a phone-like contact on the listing. */
-.vc-detail-whatsapp {
-  display: inline-block;
-  border-radius: 10px;
-  padding: 11px 16px;
-  background: #1faa55;
-  color: #fff;
-  font-weight: 700;
-  font-size: 14px;
-  text-decoration: none;
-  font-family: inherit;
-  margin-top: 10px;
-  margin-right: 8px;
-}
-.vc-detail-whatsapp:hover {
-  background: #178a44;
-}
-
 /* "My old browser listings" — Supabase mode only. */
 .vc-old-listings {
   background: #fbfefc;

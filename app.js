@@ -2890,8 +2890,8 @@ function saveLocalMarketListings(list) {
   try { localStorage.setItem(MARKET_KEY, JSON.stringify(list)); } catch (e) {}
 }
 // Reads both shapes: the Phase 4 shape (category/price_pkr/description/
-// seller_name/seller_contact) and the pre-Phase 4 shape
-// (cat/price/contact/desc).
+// seller_name) and the pre-Phase 4 shape (cat/price/desc).
+// Seller phone/WhatsApp is never read or shown (owner decision 1 Jan 2027).
 function normalizeLocalListing(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const old = typeof raw.category !== 'string';
@@ -2905,7 +2905,6 @@ function normalizeLocalListing(raw) {
     location: String(raw.location || ''),
     description: String(old ? (raw.desc || '') : (raw.description || '')),
     seller_name: String(raw.seller_name || ''),
-    seller_contact: String(old ? (raw.contact || '') : (raw.seller_contact || '')),
     image_urls: [],
     created_at: raw.created_at || null,
     source: 'local',
@@ -2922,7 +2921,6 @@ function normalizeSupabaseListing(row) {
     location: String(row.location || ''),
     description: String(row.description || ''),
     seller_name: String(row.seller_name || ''),
-    seller_contact: String(row.seller_contact || ''),
     image_urls: Array.isArray(row.image_urls) ? row.image_urls.filter(u => typeof u === 'string') : [],
     created_at: row.created_at || null,
     seller_id: row.seller_id || null,
@@ -2959,7 +2957,7 @@ async function refreshMarketplaceListings() {
   marketFetching = true;
   try {
     const { data, error } = await db.from('marketplace_listings')
-      .select('id,seller_id,title,category,price_pkr,location,description,seller_name,seller_contact,image_urls,is_hidden,created_at')
+      .select('id,seller_id,title,category,price_pkr,location,description,seller_name,image_urls,is_hidden,created_at')
       .order('created_at', { ascending: false })
       .limit(100);
     if (error) { console.warn('Marketplace listings could not be loaded:', error.message); return; }
@@ -3199,7 +3197,7 @@ function openMarketDetail(listing) {
     ['Category', cat.emoji + ' ' + cat.label],
     ['Location', listing.location || '—'],
     ['Seller', listing.seller_name || '—'],
-    ['Contact', listing.seller_contact || '—'],
+    ['Contact', 'Message the seller through VetCare World'],
     ['Posted', formatMarketDate(listing.created_at) || '—']
   ].forEach(([label, value]) => {
     const row = document.createElement('p');
@@ -3215,24 +3213,9 @@ function openMarketDetail(listing) {
     desc.textContent = listing.description;
     detail.appendChild(desc);
   }
-  // WhatsApp contact (Final Improvement Version, 28 Nov 2026): shown
-  // only when the seller entered a contact that looks like a phone
-  // number — entering it on the listing is the seller's consent to be
-  // contacted. Local numbers (03xxxxxxxxx) are converted to the
-  // international +92 format wa.me expects.
-  const waDigits = (listing.seller_contact || '').replace(/\D/g, '');
-  let waNumber = '';
-  if (/^03\d{9}$/.test(waDigits)) waNumber = '92' + waDigits.slice(1);
-  else if (/^\d{10,15}$/.test(waDigits)) waNumber = waDigits;
-  if (waNumber) {
-    const wa = document.createElement('a');
-    wa.className = 'vc-detail-whatsapp';
-    wa.href = 'https://wa.me/' + waNumber;
-    wa.target = '_blank';
-    wa.rel = 'noopener';
-    wa.textContent = '💬 Chat with the seller on WhatsApp';
-    detail.appendChild(wa);
-  }
+  // Seller contact (owner decision 1 Jan 2027): no WhatsApp or phone
+  // number is shown for marketplace listings. Buyers use the existing
+  // in-platform "Message seller" button below.
   if (listing.is_hidden) {
     const hidden = document.createElement('p');
     hidden.className = 'vc-listing-hidden-badge';
@@ -3409,7 +3392,6 @@ async function submitMarketListing(event) {
   const priceRaw = document.getElementById('mlPrice')?.value.trim();
   const location = document.getElementById('mlLocation')?.value.trim();
   const description = document.getElementById('mlDesc')?.value.trim();
-  const contact = document.getElementById('mlContact')?.value.trim();
   if (!title) { setMsg('Please write a title for your listing.', true); return; }
   if (!sellerName) { setMsg('Please write your name.', true); return; }
   if (!marketIsNewCategory(category)) { setMsg('Please choose a category.', true); return; }
@@ -3475,7 +3457,6 @@ async function submitMarketListing(event) {
         location: location || null,
         description: description || null,
         seller_name: sellerName,
-        seller_contact: contact || null,
         image_urls: imageUrls
       });
       if (error) throw error;
@@ -3559,7 +3540,7 @@ async function loadMarketplaceModeration() {
     return;
   }
   const { data, error } = await db.from('marketplace_listings')
-    .select('id,seller_id,title,category,price_pkr,location,seller_name,seller_contact,image_urls,is_hidden,created_at')
+    .select('id,seller_id,title,category,price_pkr,location,seller_name,image_urls,is_hidden,created_at')
     .order('created_at', { ascending: false })
     .limit(50);
   if (error) { box.textContent = error.message; return; }
