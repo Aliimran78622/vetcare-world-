@@ -28,7 +28,7 @@
 
   <link rel="manifest" href="./manifest.json">
   <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-  <link rel="stylesheet" href="./style.css?v=36.19">
+  <link rel="stylesheet" href="./style.css?v=36.20">
   <link rel="stylesheet" href="./assistant.css?v=3">
   <link rel="preload" as="image" href="./hero-final-18dec-v2.jpg" media="(min-width: 701px)" fetchpriority="high">
   <link rel="preload" as="image" href="./hero-final-18dec-v2-mobile.jpg" media="(max-width: 700px)" fetchpriority="high">
@@ -1495,9 +1495,7 @@
         <label>Your name
           <input id="mlSellerName" type="text" required maxlength="60" placeholder="The name buyers will see">
         </label>
-        <label>Contact (optional)
-          <input id="mlContact" type="text" maxlength="60" placeholder="Phone / WhatsApp — shown on your listing">
-        </label>
+        <p class="muted">Buyers contact you through VetCare World messages. Your phone number is not shown on your listing.</p>
         <!-- Photos need the shared marketplace (storage); hidden until the
              Phase 4 database update is detected. Shown by app.js. -->
         <div id="marketPhotoRow" hidden>
@@ -1697,7 +1695,7 @@
 </nav>
 
 <!-- APPLICATION JAVASCRIPT -->
-<script src="./app.js?v=35.19"></script>
+<script src="./app.js?v=35.20"></script>
 <script>
 // Site-wide search: live results from disease pages + library files.
 // Typing shows instant matches; Enter opens the only match directly,
