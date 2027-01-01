@@ -4338,3 +4338,7 @@ body.vc-home-v2 .vc-group-card .vc-member-count{display:block;margin-top:8px;col
 @media(min-width:641px){.d2-hero-photo{width:52%;object-position:96% 26%}}
 .d2-impact h2{color:#fff}
 @media(max-width:640px){.d2-tx .d2-btn{font-size:13.5px;padding:10px 14px;white-space:nowrap}}
+
+/* Phase 2: demoted homepage section titles keep former H1 size */
+.vc-page-title{font-size:2em;margin:.67em 0;font-weight:700}
+.knowledge-hero .vc-page-title{color:#fff}
